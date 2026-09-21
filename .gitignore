@@ -1,0 +1,21 @@
+# bloqueo de Excel mientras el libro esta abierto
+~$*
+
+# salidas de las herramientas de build
+build/*.png
+build/*.pdf
+build/*.log
+build/preview.svg
+build/preview.html
+traza_vba.log
+
+# material del docente (PDFs del parcial y diapositivas): no es codigo del proyecto
+help/
+
+# material de estudio personal (no es entregable)
+GUIA-ESTUDIO.md
+PLAN-COMMITS.md
+
+# dependencias del generador del documento Word
+build/doc/node_modules/
+build/doc/package-lock.json
