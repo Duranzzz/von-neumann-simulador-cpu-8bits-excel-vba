@@ -80,7 +80,7 @@ Public Sub MemPintar(ByVal direccion As Long)
     Application.EnableEvents = False
     Set c = MemCelda(direccion)
     v = MemRead(direccion)
-    c.Value = "'" & Hex2(v)
+    EscribirTexto c, Hex2(v)
 
     ' fondo: segmento, o resaltado si es la ultima celda accedida
     If direccion = CpuNum(R_ULTMEM) Then

@@ -144,6 +144,18 @@ Public Sub FijarTexto(ByVal nombre As String, ByVal t As String)
     s.TextFrame2.TextRange.Text = t
 End Sub
 
+' Escribe un texto en una celda sin que Excel lo marque como "numero
+' almacenado como texto" (el triangulito verde). La marca de ignorar el
+' aviso se pierde cada vez que cambia el valor, asi que se repone aqui,
+' justo despues de escribir: ponerla una sola vez al construir el libro
+' no sirve.
+Public Sub EscribirTexto(ByVal c As Range, ByVal texto As String)
+    c.Value = "'" & texto
+    On Error Resume Next
+    c.Errors.Item(xlNumberAsText).Ignore = True
+    On Error GoTo 0
+End Sub
+
 ' Mensaje de estado bajo el editor
 Public Sub Estado(ByVal msg As String, Optional ByVal esError As Boolean = False)
     With Sim().Range("ESTADO")

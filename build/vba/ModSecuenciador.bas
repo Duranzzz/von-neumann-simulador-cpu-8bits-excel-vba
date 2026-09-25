@@ -398,12 +398,19 @@ Public Sub LogAgregar(ByVal fase As String, ByVal codigo As String, ByVal texto 
     linea = "[" & Format$(n, "0000") & "] " & fase & " " & codigo & "  " & texto & "   " & detalle
     fila(1) = n: fila(2) = CpuNum(R_INSTR) + 1: fila(3) = fase: fila(4) = codigo
     fila(5) = texto: fila(6) = detalle
-    fila(7) = "'" & Hex2(CpuNum(R_PC)): fila(8) = "'" & TextoIR()
-    fila(9) = "'" & Hex2(CpuNum(R_MAR)): fila(10) = "'" & Hex2(CpuNum(R_MDR))
-    fila(11) = "'" & Hex2(CpuNum(R_AX)): fila(12) = "'" & Hex2(CpuNum(R_BX))
+    ' con el prefijo 0x (el formato del enunciado) Excel ya no lo toma por
+    ' un numero guardado como texto
+    fila(7) = Hex0x(CpuNum(R_PC)): fila(8) = "'" & TextoIR()
+    fila(9) = Hex0x(CpuNum(R_MAR)): fila(10) = Hex0x(CpuNum(R_MDR))
+    fila(11) = Hex0x(CpuNum(R_AX)): fila(12) = Hex0x(CpuNum(R_BX))
     fila(13) = CpuNum(R_ZF): fila(14) = CpuNum(R_CF): fila(15) = CpuNum(R_SF): fila(16) = CpuNum(R_OF)
     fila(17) = linea
     ws.Range(ws.Cells(f, 1), ws.Cells(f, 17)).Value = fila
+    ' el IR ("10 00") si parece un numero en configuraciones regionales que
+    ' separan los miles con espacio: se marca el aviso como ignorado
+    On Error Resume Next
+    ws.Cells(f, 8).Errors.Item(xlNumberAsText).Ignore = True
+    On Error GoTo 0
 End Sub
 
 Public Sub LogLimpiar()

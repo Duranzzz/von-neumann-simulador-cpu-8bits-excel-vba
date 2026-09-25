@@ -178,8 +178,8 @@ Private Function SegundaPasada(ByVal cod As Range, ByVal etiquetas As Object, _
                     bytesTxt = bytesTxt & " " & Hex2(v)
                 End If
                 If mLoc(i) + mTam(i) - 1 > maxDir Then maxDir = mLoc(i) + mTam(i) - 1
-                ws.Range("EDITOR_DIR").Cells(i, 1).Value = "'" & Hex2(mLoc(i))
-                ws.Range("EDITOR_HEX").Cells(i, 1).Value = "'" & bytesTxt
+                EscribirTexto ws.Range("EDITOR_DIR").Cells(i, 1), Hex2(mLoc(i))
+                EscribirTexto ws.Range("EDITOR_HEX").Cells(i, 1), bytesTxt
                 total = total + mTam(i)
 
             Case "D"
@@ -194,12 +194,12 @@ Private Function SegundaPasada(ByVal cod As Range, ByVal etiquetas As Object, _
                     bytesTxt = bytesTxt & IIf(k > 0, " ", "") & Hex2(v)
                 Next k
                 If mLoc(i) < minDato Then minDato = mLoc(i)
-                ws.Range("EDITOR_DIR").Cells(i, 1).Value = "'" & Hex2(mLoc(i))
-                ws.Range("EDITOR_HEX").Cells(i, 1).Value = "'" & bytesTxt
+                EscribirTexto ws.Range("EDITOR_DIR").Cells(i, 1), Hex2(mLoc(i))
+                EscribirTexto ws.Range("EDITOR_HEX").Cells(i, 1), bytesTxt
                 total = total + mTam(i)
 
             Case "ORG"
-                ws.Range("EDITOR_DIR").Cells(i, 1).Value = "'" & Hex2(mLoc(i))
+                EscribirTexto ws.Range("EDITOR_DIR").Cells(i, 1), Hex2(mLoc(i))
         End Select
     Next i
     SegundaPasada = True
