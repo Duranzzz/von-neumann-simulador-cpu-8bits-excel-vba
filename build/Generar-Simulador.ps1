@@ -566,72 +566,74 @@ try {
     # =============================================================
     $te = $wb.Worksheets.Item('Teoria')
     $te.Cells.Font.Name = 'Segoe UI'; $te.Cells.Font.Size = 10
+    # Cada línea: texto, tamaño, negrita de toda la línea y, opcional, los
+    # nombres que van en negrita (la explicación que les sigue queda normal).
+    # La tabla de la ISA va al final: la escribe el VBA desde ISA_INICIO hacia
+    # abajo y borra ese bloque, así que nada puede quedar debajo de ella.
     $lineas = @(
         @('Simulador de CPU de 8 bits — guía de referencia', 16, $true),
         @('', 10, $false),
         @('1. Componentes (nombres de la lámina y del parcial)', 13, $true),
-        @('C.P. = PC (Program Counter): dirección de la siguiente instrucción.', 10, $false),
-        @('R.I. = IR (Instruction Register): opcode + operando de la instrucción en curso.', 10, $false),
-        @('RDM = MAR (Memory Address Register): dirección de la celda que se lee o escribe.', 10, $false),
-        @('RIM = MDR (Memory Data Register): dato recién leído de la RAM o por escribir en ella.', 10, $false),
-        @('Acumulador = AX, y BX: registros de propósito general de 8 bits.', 10, $false),
-        @('REN1 y REN2: registros de entrada (temporales) de la ALU.', 10, $false),
-        @('R. Estado = Flags: ZF, CF, SF (exigidos por el parcial) y OF (de las diapositivas).', 10, $false),
-        @('Decodificador y Secuenciador: la Unidad de Control; interpretan el opcode y emiten las micro-órdenes.', 10, $false),
-        @('Bus interno de datos: conecta PC, IR, AX, BX, MDR, ALU y REN1/REN2 (como en los diagramas del 8085/8086).', 10, $false),
+        @('C.P. = PC (Program Counter): dirección de la siguiente instrucción.', 10, $false, @('C.P. = PC (Program Counter)')),
+        @('R.I. = IR (Instruction Register): opcode + operando de la instrucción en curso.', 10, $false, @('R.I. = IR (Instruction Register)')),
+        @('RDM = MAR (Memory Address Register): dirección de la celda que se lee o escribe.', 10, $false, @('RDM = MAR (Memory Address Register)')),
+        @('RIM = MDR (Memory Data Register): dato recién leído de la RAM o por escribir en ella.', 10, $false, @('RIM = MDR (Memory Data Register)')),
+        @('Acumulador = AX, y BX: registros de propósito general de 8 bits.', 10, $false, @('Acumulador = AX, y BX')),
+        @('REN1 y REN2: registros de entrada (temporales) de la ALU.', 10, $false, @('REN1 y REN2')),
+        @('R. Estado = Flags: ZF, CF, SF (exigidos por el parcial) y OF (de las diapositivas).', 10, $false, @('R. Estado = Flags')),
+        @('Decodificador y Secuenciador: la Unidad de Control; interpretan el opcode y emiten las micro-órdenes.', 10, $false, @('Decodificador y Secuenciador')),
+        @('Bus interno de datos: conecta PC, IR, AX, BX, MDR, ALU y REN1/REN2 (como en los diagramas del 8085/8086).', 10, $false, @('Bus interno de datos')),
         @('', 10, $false),
         @('2. Ciclo de instrucción (una micro-operación por ciclo de reloj)', 13, $true),
-        @('FETCH:   F1 MAR ← PC   ·   F2 MDR ← M[MAR]   ·   F3 IR ← MDR   ·   F4 PC ← PC + 1', 10, $false),
-        @('DECODE:  D1 el Decodificador interpreta el opcode. Si la instrucción ocupa 2 bytes prepara el operando: D2 MAR ← PC · D3 MDR ← M[MAR] · D4 IR.op ← MDR · D5 PC ← PC + 1', 10, $false),
-        @('EXECUTE: la ALU opera y actualiza los flags, se accede a memoria (LOAD/STORE) o se evalúa el salto.', 10, $false),
-        @('STORE:   write-back: el resultado va al registro destino (AX/BX) o a la memoria (M[MAR] ← MDR).', 10, $false),
+        @('FETCH:   F1 MAR ← PC   ·   F2 MDR ← M[MAR]   ·   F3 IR ← MDR   ·   F4 PC ← PC + 1', 10, $false, @('FETCH')),
+        @('DECODE:  D1 el Decodificador interpreta el opcode. Si la instrucción ocupa 2 bytes prepara el operando: D2 MAR ← PC · D3 MDR ← M[MAR] · D4 IR.op ← MDR · D5 PC ← PC + 1', 10, $false, @('DECODE')),
+        @('EXECUTE: la ALU opera y actualiza los flags, se accede a memoria (LOAD/STORE) o se evalúa el salto.', 10, $false, @('EXECUTE')),
+        @('STORE:   write-back: el resultado va al registro destino (AX/BX) o a la memoria (M[MAR] ← MDR).', 10, $false, @('STORE')),
         @('', 10, $false),
         @('3. Flags (bits del registro de estado)', 13, $true),
-        @('ZF (cero): 1 si el resultado es 0.  Ejemplo: 42 − 42 = 0 → ZF = 1.', 10, $false),
-        @('CF (acarreo): 1 si hay acarreo o préstamo sin signo.  Ejemplo: 200 + 60 = 260 → no cabe en 8 bits → resultado 4, CF = 1.', 10, $false),
-        @('SF (signo): copia el bit 7 (MSB) del resultado; 1 = negativo en complemento a 2.  Ejemplo: 5 − 7 = FEh → SF = 1.', 10, $false),
-        @('OF (desbordamiento): 1 si el resultado con signo sale de −128..127.  Ejemplo: 100 + 30 = 130 → se lee como −126 → OF = 1.', 10, $false),
-        @('Como en x86: INC y DEC no tocan CF; AND/OR/XOR ponen CF = OF = 0; NOT, MOV, LOAD y STORE no alteran flags.', 10, $false),
+        @('ZF (cero): 1 si el resultado es 0.  Ejemplo: 42 − 42 = 0 → ZF = 1.', 10, $false, @('ZF (cero)')),
+        @('CF (acarreo): 1 si hay acarreo o préstamo sin signo.  Ejemplo: 200 + 60 = 260 → no cabe en 8 bits → resultado 4, CF = 1.', 10, $false, @('CF (acarreo)')),
+        @('SF (signo): copia el bit 7 (MSB) del resultado; 1 = negativo en complemento a 2.  Ejemplo: 5 − 7 = FEh → SF = 1.', 10, $false, @('SF (signo)')),
+        @('OF (desbordamiento): 1 si el resultado con signo sale de −128..127.  Ejemplo: 100 + 30 = 130 → se lee como −126 → OF = 1.', 10, $false, @('OF (desbordamiento)')),
+        @('Como en x86: INC y DEC no tocan CF; AND/OR/XOR ponen CF = OF = 0; NOT, MOV, LOAD y STORE no alteran flags.', 10, $false, @('INC y DEC', 'AND/OR/XOR', 'NOT, MOV, LOAD y STORE')),
         @('', 10, $false),
         @('4. Mapa de memoria (256 bytes, direcciones de 8 bits)', 13, $true),
-        @('00h–7Fh: segmento de código (el PC arranca en 00h tras RESET).   80h–FFh: segmento de datos (variables).', 10, $false),
+        @('00h–7Fh: segmento de código (el PC arranca en 00h tras RESET).   80h–FFh: segmento de datos (variables).', 10, $false, @('00h–7Fh', '80h–FFh')),
         @('Una celda vacía vale 00h, que es el opcode de HLT: si el programa se sale de su código, la CPU se detiene.', 10, $false),
         @('', 10, $false),
         @('5. Sintaxis del ensamblador', 13, $true),
-        @('[etiqueta:] instrucción [operandos] [; comentario]      Números: 12 (decimal), 0Ch o 0x0C (hex), 1010b (binario), −1.', 10, $false),
-        @('ORG n  = seguir ensamblando en la dirección n.     DB a, b, ...  = reservar bytes con esos valores.', 10, $false),
-        @('Alias x86 aceptados: MOV reg,[dir] = LOAD · MOV [dir],reg = STORE · JE = JZ · JNE = JNZ.', 10, $false),
+        @('[etiqueta:] instrucción [operandos] [; comentario]      Números: 12 (decimal), 0Ch o 0x0C (hex), 1010b (binario), −1.', 10, $false, @('Números')),
+        @('ORG n  = seguir ensamblando en la dirección n.     DB a, b, ...  = reservar bytes con esos valores.', 10, $false, @('ORG n', 'DB a, b, ...')),
+        @('Alias x86 aceptados: MOV reg,[dir] = LOAD · MOV [dir],reg = STORE · JE = JZ · JNE = JNZ.', 10, $false, @('Alias x86 aceptados')),
         @('', 10, $false),
         @('6. Codificación de las instrucciones', 13, $true),
-        @('Nibble alto del opcode = operación (1 MOV, 2 LOAD/STORE, 3 ADD, 4 SUB, 5 CMP, 6 INC/DEC/NOT, 7 AND, 8 OR, 9 XOR, A saltos).', 10, $false),
-        @('Nibble bajo = modo: x0 AX,imm · x1 BX,imm · x2 AX,BX · x3 BX,AX.   Instrucciones con inmediato, dirección o destino ocupan 2 bytes.', 10, $false),
+        @('Nibble alto del opcode = operación (1 MOV, 2 LOAD/STORE, 3 ADD, 4 SUB, 5 CMP, 6 INC/DEC/NOT, 7 AND, 8 OR, 9 XOR, A saltos).', 10, $false, @('Nibble alto del opcode')),
+        @('Nibble bajo = modo: x0 AX,imm · x1 BX,imm · x2 AX,BX · x3 BX,AX.   Instrucciones con inmediato, dirección o destino ocupan 2 bytes.', 10, $false, @('Nibble bajo')),
         @('', 10, $false),
-        @('7. Tabla completa de la ISA (generada desde el código VBA, ModISA)', 13, $true)
+        @('7. Nomenclatura', 13, $true),
+        @('En la lámina RDM es el registro de DIRECCIONES y RIM el de DATOS. El audio del vídeo los intercambia en algún momento;', 10, $false, @('RDM', 'RIM')),
+        @('aquí se sigue la diapositiva, coherente con las micro-órdenes escritas (RDM ← C.P. y RIM ← M(RDM)).', 10, $false),
+        @('Bibliografía: Informática básica. Eduardo Alcalde Lancharro, Miguel García López. McGraw-Hill.', 10, $false, @('Bibliografía')),
+        @('', 10, $false),
+        @('8. Tabla completa de la ISA (generada desde el código VBA, ModISA)', 13, $true)
     )
     for ($k = 0; $k -lt $lineas.Count; $k++) {
         $cel = $te.Cells(($k + 1), 1)
-        Set-Valor $cel ([string]$lineas[$k][0])
+        $texto = [string]$lineas[$k][0]
+        Set-Valor $cel $texto
         $cel.Font.Size = [double]$lineas[$k][1]
         $cel.Font.Bold = [bool]$lineas[$k][2]
+        if ($lineas[$k].Count -gt 3) {
+            foreach ($nombre in $lineas[$k][3]) {
+                $p = $texto.IndexOf([string]$nombre)
+                if ($p -ge 0) { $cel.Characters($p + 1, ([string]$nombre).Length).Font.Bold = $true }
+            }
+        }
     }
     $filaIsa = $lineas.Count + 2
     [void]$wb.Names.Add('ISA_INICIO', "='Teoria'!" + $te.Cells($filaIsa, 1).Address())
     $te.Columns(1).ColumnWidth = 12; $te.Columns(2).ColumnWidth = 18; $te.Columns(3).ColumnWidth = 7
     $te.Columns(4).ColumnWidth = 26; $te.Columns(5).ColumnWidth = 16; $te.Columns(6).ColumnWidth = 18
-    $filaNota = $filaIsa + 45
-    $notas = @(
-        @('8. Nomenclatura', 13, $true),
-        @('En la lámina RDM es el registro de DIRECCIONES y RIM el de DATOS. El audio del vídeo los intercambia en algún momento;', 10, $false),
-        @('aquí se sigue la diapositiva, coherente con las micro-órdenes escritas (RDM ← C.P. y RIM ← M(RDM)).', 10, $false),
-        @('', 10, $false),
-        @('Bibliografía: Informática básica. Eduardo Alcalde Lancharro, Miguel García López. McGraw-Hill.', 10, $false)
-    )
-    for ($k = 0; $k -lt $notas.Count; $k++) {
-        $cel = $te.Cells(($filaNota + $k), 1)
-        Set-Valor $cel ([string]$notas[$k][0])
-        $cel.Font.Size = [double]$notas[$k][1]
-        $cel.Font.Bold = [bool]$notas[$k][2]
-    }
 
     foreach ($n in @('_CPU', '_RAM', '_Micro', '_Rutas', '_Aristas', '_Ejemplos')) {
         $wb.Worksheets.Item($n).Visible = 2      # xlSheetVeryHidden
