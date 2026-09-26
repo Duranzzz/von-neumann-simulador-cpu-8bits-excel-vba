@@ -36,6 +36,9 @@ matriz 16 × 16.
 
 1. Abre **`SimuladorCPU8bits.xlsm`** y pulsa **Habilitar contenido** en la
    barra amarilla. Sin macros la hoja se ve pero no se mueve.
+   Si lo descargaste de GitHub, Excel bloquea las macros (barra roja *Riesgo
+   de seguridad*): cierra el libro, clic derecho en el archivo →
+   **Propiedades** → marca **Desbloquear** → **Aceptar**, y vuelve a abrirlo.
 2. En la hoja **Simulador**, a la izquierda está el **editor de
    ensamblador**. Elige un programa en *Ejemplo* y pulsa **Cargar**, o
    escribe el tuyo en la columna *Código*.
@@ -356,6 +359,9 @@ build/
 ├── Diagnosticar-Vba.ps1  Localiza el módulo que rompe la compilación
 ├── Emitir-Svg.ps1        Vista previa SVG del diagrama
 ├── Comun.ps1             Instancia de Excel propia y utilidades
+├── doc/
+│   ├── generar-docx.js      Genera el documento Word del proyecto
+│   └── Actualizar-Word.ps1  Actualiza su índice y lo exporta a PDF
 └── vba/
     ├── ModISA.bas           ROM de decodificación: tabla de instrucciones
     ├── ModCPU.bas           Registros, flags y ALU
@@ -390,6 +396,16 @@ powershell -ExecutionPolicy Bypass -File build\Exportar-Doc.ps1
 `Verificar.ps1` comprueba 42 casos: flags de la ALU en los casos límite,
 codificación y mensajes de error del ensamblador, y que los cinco ejemplos
 lleguen a `HLT` con el resultado correcto en memoria.
+
+El documento del proyecto (`docs/Documento-Proyecto-SimuladorCPU.docx` y su
+PDF) se genera con Node y Word:
+
+```powershell
+cd build\doc
+npm install
+node generar-docx.js
+powershell -ExecutionPolicy Bypass -File .\Actualizar-Word.ps1 -Pdf
+```
 
 ---
 

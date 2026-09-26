@@ -127,7 +127,12 @@ const portada = [
 ];
 
 const indice = [
-  H('Contenido', HeadingLevel.HEADING_1),
+  // mismo aspecto que un título, pero sin estilo de encabezado: si no, el
+  // índice se lista a sí mismo
+  new Paragraph({
+    spacing: { before: 280, after: 140 },
+    children: [new TextRun({ text: 'Contenido', font: 'Calibri', color: AZUL, bold: true, size: 30 })]
+  }),
   new TableOfContents('Contenido', { hyperlink: true, headingStyleRange: '1-2' }),
   new Paragraph({ children: [new PageBreak()] })
 ];
@@ -242,7 +247,7 @@ const cuerpo = [
   P('El acceso a memoria siempre pasa por dos registros: el MAR indica dónde y el MDR lleva qué. El Selector es el decodificador de direcciones que activa una sola celda entre las 256.'),
 
   H('7. Conjunto de instrucciones', HeadingLevel.HEADING_1),
-  P('El repertorio consta de cincuenta códigos de operación. La codificación es sistemática: el nibble alto del opcode identifica la operación y el nibble bajo el modo de direccionamiento, de manera que el decodificador puede separarlos con una simple máscara de bits.'),
+  P('El repertorio consta de cuarenta y siete códigos de operación. La codificación es sistemática: el nibble alto del opcode identifica la operación y el nibble bajo el modo de direccionamiento, de manera que el decodificador puede separarlos con una simple máscara de bits.'),
   tabla([
     ['Nibble alto', 'Operación', 'Nibble bajo', 'Modo', 'Bytes'],
     ['0', 'HLT, NOP', 'x0', 'AX, inmediato', '2'],

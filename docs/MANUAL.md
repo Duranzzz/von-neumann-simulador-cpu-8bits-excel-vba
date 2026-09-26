@@ -16,8 +16,10 @@ Guía práctica del archivo `SimuladorCPU8bits.xlsm`: qué hay en la pantalla,
 4. Trabaja siempre en la hoja **Simulador**. Las otras dos (`Log` y
    `Teoria`) son de consulta.
 
-> Si los botones no hacen nada: clic derecho en el archivo → Propiedades →
-> marca **Desbloquear** → Aceptar, y vuelve a abrirlo.
+> Si los botones no hacen nada, o Excel muestra una barra roja *Riesgo de
+> seguridad* (pasa con los archivos descargados de GitHub): cierra el libro,
+> clic derecho en el archivo → Propiedades → marca **Desbloquear** →
+> Aceptar, y vuelve a abrirlo.
 
 ---
 
