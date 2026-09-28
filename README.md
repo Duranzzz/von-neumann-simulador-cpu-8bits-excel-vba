@@ -9,8 +9,9 @@ Universidad Católica Boliviana «San Pablo».
 
 ![Simulador en plena ejecución de ADD AX, BX](docs/img/simulador_alu.png)
 
-El diagrama reproduce la lámina de clase (Unidad de Control, Unidad
-Aritmético Lógica y Memoria Central) y le añade lo que pide el parcial:
+El diagrama reproduce la lámina de clase (Control Unit, Arithmetic Logic
+Unit y Main Memory, con los nombres técnicos en inglés) y le añade lo que
+pide el parcial:
 registros `PC, IR, MAR, MDR, AX, BX`, flags `ZF, CF, SF` (más `OF`), un bus
 interno de datos, un editor de ensamblador y la memoria completa como
 matriz 16 × 16.
@@ -88,26 +89,26 @@ matriz 16 × 16.
 
 ```mermaid
 flowchart LR
-    subgraph UC["Unidad de Control"]
-        CLK["Reloj"] --> SEC["Secuenciador"]
-        IR["R.I. · IR"] --> DEC["Decodificador"] --> SEC
-        PC["C.P. · PC"]
+    subgraph UC["Control Unit"]
+        CLK["Clock"] --> SEC["Sequencer"]
+        IR["IR"] --> DEC["Decoder"] --> SEC
+        PC["PC"]
     end
-    subgraph UAL["Unidad Aritmético Lógica"]
-        REN1["REN1"] --> ALU{{"C.OP · ALU"}}
-        REN2["REN2"] --> ALU
+    subgraph UAL["Arithmetic Logic Unit"]
+        REN1["TMP1"] --> ALU{{"ALU"}}
+        REN2["TMP2"] --> ALU
         ALU --> FLG["Flags: ZF CF SF OF"]
-        AX["AX · Acumulador"]
+        AX["AX · Accumulator"]
         BX["BX"]
     end
-    subgraph MEM["Memoria principal · 256 × 8 bits"]
-        MAR["RDM · MAR"] --> SELR["Selector"] --> RAM[("RAM 00h–FFh")]
-        RAM --> MDR["RIM · MDR"]
+    subgraph MEM["Main Memory · 256 × 8 bits"]
+        MAR["MAR"] --> SELR["Selector"] --> RAM[("RAM 00h–FFh")]
+        RAM --> MDR["MDR"]
         MDR --> RAM
     end
-    BUS(("Bus interno<br/>de datos"))
-    PC -- "bus de direcciones" --> MAR
-    IR -- "bus de direcciones" --> MAR
+    BUS(("Internal<br/>data bus"))
+    PC -- "address bus" --> MAR
+    IR -- "address bus" --> MAR
     PC <--> BUS
     IR <--> BUS
     AX <--> BUS
@@ -116,20 +117,20 @@ flowchart LR
     ALU --> BUS
     BUS --> REN1
     BUS --> REN2
-    FLG -. "condición de salto" .-> SEC
+    FLG -. "jump condition" .-> SEC
 ```
 
-| Lámina | Parcial | Función |
+| Lámina | Simulador | Función |
 |---|---|---|
 | C.P. | **PC** | Dirección de la siguiente instrucción (8 bits). |
 | R.I. | **IR** | Opcode + operando de la instrucción en curso. |
 | RDM | **MAR** | Dirección de la celda que se lee o escribe. |
 | RIM | **MDR** | Dato leído de la RAM o por escribir en ella. |
-| Acumulador | **AX** | Registro de propósito general (8 bits). |
+| Acumulador | **AX** (Accumulator) | Registro de propósito general (8 bits). |
 | — | **BX** | Registro de propósito general (8 bits). |
-| REN1, REN2 | — | Registros de entrada (temporales) de la ALU. |
-| R. Estado | **Flags** | `ZF`, `CF`, `SF` y `OF`, actualizados por la ALU. |
-| Decodificador, Secuenciador | Unidad de Control | Interpretan el opcode y emiten las micro-órdenes. |
+| REN1, REN2 | **TMP1, TMP2** | Registros temporales de entrada de la ALU. |
+| R. Estado | **Flags** (Status Register) | `ZF`, `CF`, `SF` y `OF`, actualizados por la ALU. |
+| Decodificador, Secuenciador | **Decoder, Sequencer** | Forman la Control Unit: interpretan el opcode y emiten las control signals. |
 
 **Flags** (semántica x86):
 
@@ -148,18 +149,18 @@ flowchart LR
 ## 3. Ciclo de instrucción
 
 Cada instrucción se descompone en micro-operaciones, una por ciclo de reloj,
-agrupadas en las cuatro fases del parcial. La Unidad de Control escribe el
+agrupadas en las cuatro fases del parcial. La Control Unit escribe el
 **microprograma** de la instrucción en curso y lo ejecuta fila a fila.
 
 | Fase | Micro-operaciones |
 |---|---|
 | **FETCH** | `F1 MAR ← PC` · `F2 MDR ← M[MAR]` · `F3 IR ← MDR` · `F4 PC ← PC + 1` |
-| **DECODE** | `D1` el Decodificador interpreta el opcode, identifica el modo y avisa al Secuenciador. Si la instrucción ocupa 2 bytes, prepara el operando: `D2 MAR ← PC` · `D3 MDR ← M[MAR]` · `D4 IR.op ← MDR` · `D5 PC ← PC + 1` |
-| **EXECUTE** | La ALU opera y actualiza los flags (`REN1 ← reg`, `REN2 ← operando`, `ALU`), se accede a memoria (`MAR ← IR.op`, `MDR ← M[MAR]`) o se evalúa el salto (`Secuenciador consulta ZF`, `PC ← IR.op`). |
+| **DECODE** | `D1` el Decoder interpreta el opcode, identifica el modo y avisa al Sequencer. Si la instrucción ocupa 2 bytes, prepara el operando: `D2 MAR ← PC` · `D3 MDR ← M[MAR]` · `D4 IR.op ← MDR` · `D5 PC ← PC + 1` |
+| **EXECUTE** | La ALU opera y actualiza los flags (`TMP1 ← reg`, `TMP2 ← operando`, `ALU`), se accede a memoria (`MAR ← IR.op`, `MDR ← M[MAR]`) o se evalúa el salto (`Sequencer consulta ZF`, `PC ← IR.op`). |
 | **STORE** | Write-back: `reg ← ALU`, `reg ← MDR` o `M[MAR] ← MDR`. |
 
-Ejemplo, `ADD AX, 05h` (2 bytes): F1–F4, D1–D5, `E1 REN1 ← AX`,
-`E2 REN2 ← IR.op`, `E3 ALU: REN1 + REN2, flags`, `S1 AX ← ALU`: 13 ciclos.
+Ejemplo, `ADD AX, 05h` (2 bytes): F1–F4, D1–D5, `E1 TMP1 ← AX`,
+`E2 TMP2 ← IR.op`, `E3 ALU: TMP1 + TMP2, flags`, `S1 AX ← ALU`: 13 ciclos.
 
 ---
 
@@ -382,7 +383,7 @@ build/
     ├── ModCPU.bas           Registros, flags y ALU
     ├── ModMemoria.bas       RAM de 256 B, matriz 16×16 e inspector
     ├── ModEnsamblador.bas   Ensamblador de dos pasadas y ejemplos
-    ├── ModSecuenciador.bas  Unidad de Control: microprogramas y log
+    ├── ModSecuenciador.bas  Control Unit: microprogramas y log
     ├── ModAnimacion.bas     Buses, dato viajero, paneles y velocidad
     ├── ModInterfaz.bas      Botones y API de pruebas
     ├── ModUtil.bas          Formatos, tiempos y textos
@@ -426,8 +427,10 @@ powershell -ExecutionPolicy Bypass -File .\Actualizar-Word.ps1 -Pdf
 
 ## 10. Decisiones de diseño
 
-- **La lámina como base.** El diagrama respeta la disposición de la lámina de
-  clase; los registros llevan los dos nombres (`RDM (MAR)`, `RIM (MDR)`…).
+- **La lámina como base, los nombres en inglés.** El diagrama respeta la
+  disposición de la lámina de clase, pero los componentes y registros usan su
+  nombre técnico en inglés (`MAR`, `MDR`, `Decoder`, `Sequencer`…); la tabla
+  de arriba y la hoja Teoria dan la equivalencia con la lámina.
   En la lámina RDM es el registro de **direcciones** y RIM el de **datos**;
   el audio del vídeo los intercambia en algún momento, y aquí se sigue la
   diapositiva, coherente con `RDM ← C.P.` y `RIM ← M(RDM)`.

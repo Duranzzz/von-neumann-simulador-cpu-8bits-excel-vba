@@ -62,5 +62,10 @@ try {
     if (Get-Process -Id $idPropio -ErrorAction SilentlyContinue) {
         Stop-Process -Id $idPropio -Force -ErrorAction SilentlyContinue
         Log "Word propio cerrado a la fuerza (PID $idPropio)."
+        # al matar el proceso queda su archivo de bloqueo (~$...): se borra para
+        # que Word no crea que el documento sigue abierto
+        $nombre = [IO.Path]::GetFileName($Docx)
+        $bloqueo = Join-Path ([IO.Path]::GetDirectoryName($Docx)) ('~$' + $nombre.Substring([Math]::Min(2, $nombre.Length - 1)))
+        if (Test-Path -LiteralPath $bloqueo) { Remove-Item -LiteralPath $bloqueo -Force -ErrorAction SilentlyContinue }
     }
 }
