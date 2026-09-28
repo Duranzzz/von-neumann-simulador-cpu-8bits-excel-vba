@@ -37,28 +37,28 @@ $Global:LAM_H = 812
 
 # --- bloques -------------------------------------------------------------
 $Global:Paneles = @(
-    @{ n = 'PANEL_UC';  x = 20;  y = 22;  w = 458; h = 293; fill = $PAL.UC_FILL;  line = $PAL.UC_LINE;  titulo = 'Unidad de Control' }
-    @{ n = 'PANEL_UAL'; x = 552; y = 22;  w = 454; h = 296; fill = $PAL.UAL_FILL; line = $PAL.UAL_LINE; titulo = 'Unidad Aritmético Lógica' }
+    @{ n = 'PANEL_UC';  x = 20;  y = 22;  w = 458; h = 293; fill = $PAL.UC_FILL;  line = $PAL.UC_LINE;  titulo = 'Control Unit' }
+    @{ n = 'PANEL_UAL'; x = 552; y = 22;  w = 454; h = 296; fill = $PAL.UAL_FILL; line = $PAL.UAL_LINE; titulo = 'Arithmetic Logic Unit (ALU)' }
     @{ n = 'PANEL_MEM'; x = 370; y = 372; w = 550; h = 366; fill = $PAL.MEM_FILL; line = $PAL.MEM_LINE; titulo = '' }
 )
 
 # --- registros y bloques funcionales -------------------------------------
 #   etiqueta encima de la caja; chip = ancho del chip de valor (0 = sin chip)
 $Global:Cajas = @(
-    @{ n = 'RELOJ'; x = 38;  y = 78;  w = 67;  h = 49; etiqueta = 'Reloj';          etx = 48;  ety = 58;  chip = 58 }
-    @{ n = 'SEC';   x = 140; y = 62;  w = 140; h = 98; etiqueta = 'Secuenciador';   etx = 152; ety = 42;  chip = 0 }
-    @{ n = 'DEC';   x = 320; y = 62;  w = 138; h = 48; etiqueta = 'Decodificador';  etx = 320; ety = 42;  chip = 126 }
-    @{ n = 'IR';    x = 320; y = 150; w = 138; h = 47; etiqueta = 'R.I. (IR)';      etx = 320; ety = 130; chip = 96 }
-    @{ n = 'PC';    x = 360; y = 238; w = 56;  h = 46; etiqueta = 'C.P. (PC)';      etx = 348; ety = 218; chip = 46 }
+    @{ n = 'RELOJ'; x = 38;  y = 78;  w = 67;  h = 49; etiqueta = 'Clock';          etx = 48;  ety = 58;  chip = 58 }
+    @{ n = 'SEC';   x = 140; y = 62;  w = 140; h = 98; etiqueta = 'Sequencer';      etx = 152; ety = 42;  chip = 0 }
+    @{ n = 'DEC';   x = 320; y = 62;  w = 138; h = 48; etiqueta = 'Decoder';        etx = 320; ety = 42;  chip = 126 }
+    @{ n = 'IR';    x = 320; y = 150; w = 138; h = 47; etiqueta = 'IR';             etx = 320; ety = 130; chip = 96 }
+    @{ n = 'PC';    x = 360; y = 238; w = 56;  h = 46; etiqueta = 'PC';             etx = 348; ety = 218; chip = 46 }
 
     @{ n = 'REN1';  x = 792; y = 206; w = 74;  h = 28; etiqueta = '';               etx = 0;   ety = 0;   chip = 66 }
     @{ n = 'REN2';  x = 884; y = 206; w = 74;  h = 28; etiqueta = '';               etx = 0;   ety = 0;   chip = 66 }
-    @{ n = 'AX';    x = 575; y = 250; w = 85;  h = 38; etiqueta = 'AX (Acumulador)'; etx = 572; ety = 231; chip = 78 }
+    @{ n = 'AX';    x = 575; y = 250; w = 85;  h = 38; etiqueta = 'AX (Accumulator)'; etx = 572; ety = 231; chip = 78 }
     @{ n = 'BX';    x = 670; y = 250; w = 85;  h = 38; etiqueta = 'BX';             etx = 670; ety = 231; chip = 78 }
 
-    @{ n = 'MAR';   x = 405; y = 425; w = 173; h = 45; etiqueta = 'RDM (MAR)';      etx = 405; ety = 405; chip = 62 }
+    @{ n = 'MAR';   x = 405; y = 425; w = 173; h = 45; etiqueta = 'MAR';            etx = 405; ety = 405; chip = 62 }
     @{ n = 'SEL';   x = 385; y = 522; w = 137; h = 48; etiqueta = 'Selector';       etx = 385; ety = 502; chip = 62 }
-    @{ n = 'MDR';   x = 722; y = 425; w = 170; h = 45; etiqueta = 'RIM (MDR)';      etx = 722; ety = 405; chip = 80 }
+    @{ n = 'MDR';   x = 722; y = 425; w = 170; h = 45; etiqueta = 'MDR';            etx = 722; ety = 405; chip = 80 }
 )
 
 # fuente constante "1" para INC/DEC (entra en REN2)
@@ -66,12 +66,12 @@ $Global:CajaUno = @{ n = 'UNO'; x = 976; y = 208; w = 24; h = 24; t = '1' }
 
 # Flags: caja con 4 celdas de 1 bit
 $Global:Flags = @{
-    n = 'FLG'; x = 575; y = 48; w = 160; h = 52; etiqueta = 'Flags (R. Estado)'; etx = 575; ety = 29
+    n = 'FLG'; x = 575; y = 48; w = 160; h = 52; etiqueta = 'Flags (Status Register)'; etx = 575; ety = 29
     celdas = @('ZF', 'CF', 'SF', 'OF'); cx0 = 581; cy = 68; cw = 34; ch = 26; gap = 4
 }
 
 # ALU: trapecio invertido con muesca en V (freeform)
-$Global:Alu = @{ n = 'COP'; x = 800; y = 48; w = 150; h = 128; etiqueta = 'C. OP. (ALU)'; etx = 836; ety = 29; chipW = 58; chipH = 28 }
+$Global:Alu = @{ n = 'COP'; x = 800; y = 48; w = 150; h = 128; etiqueta = 'ALU'; etx = 862; ety = 29; chipW = 58; chipH = 28 }
 
 function Global:PuntosAlu($a) {
     $x0 = [double]$a.x; $y0 = [double]$a.y
@@ -118,13 +118,13 @@ $Global:PanelNarracion = @{ n = 'PANEL_NARRA'; x = 20; y = 748; w = 986; h = 60 
 
 # --- etiquetas sueltas ----------------------------------------------------
 $Global:Etiquetas = @(
-    @{ n = 'LBL_MICRO';  x = 148; y = 246; w = 160; h = 18; t = 'Microórdenes';         size = 11; bold = $false; color = '000000' }
-    @{ n = 'LBL_MEMTIT'; x = 620; y = 466; w = 200; h = 18; t = 'Memoria (ventana en MAR)'; size = 10; bold = $false; color = '000000' }
-    @{ n = 'LBL_REN1';   x = 793; y = 236; w = 34;  h = 16; t = 'REN 1';                size = 9;  bold = $false; color = '000000' }
-    @{ n = 'LBL_REN2';   x = 924; y = 236; w = 40;  h = 16; t = 'REN 2';                size = 9;  bold = $false; color = '000000' }
-    @{ n = 'LBL_BUSDAT'; x = 470; y = 332; w = 170; h = 14; t = 'Bus interno de datos (8 bits)'; size = 8.5; bold = $true; color = '595959' }
-    @{ n = 'LBL_BUSDIR'; x = 336; y = 462; w = 50;  h = 26; t = 'Bus de direcciones'; size = 8; bold = $true; color = '595959' }
-    @{ n = 'LBL_BUSCTL'; x = 300; y = 23;  w = 120; h = 13; t = 'control: flags → secuenciador'; size = 7.5; bold = $false; color = '2F5597' }
+    @{ n = 'LBL_MICRO';  x = 148; y = 246; w = 160; h = 18; t = 'Control signals';         size = 11; bold = $false; color = '000000' }
+    @{ n = 'LBL_MEMTIT'; x = 620; y = 466; w = 200; h = 18; t = 'Memory (window at MAR)'; size = 10; bold = $false; color = '000000' }
+    @{ n = 'LBL_REN1';   x = 793; y = 236; w = 34;  h = 16; t = 'TMP 1';                size = 9;  bold = $false; color = '000000' }
+    @{ n = 'LBL_REN2';   x = 924; y = 236; w = 40;  h = 16; t = 'TMP 2';                size = 9;  bold = $false; color = '000000' }
+    @{ n = 'LBL_BUSDAT'; x = 470; y = 332; w = 170; h = 14; t = 'Internal data bus (8-bit)'; size = 8.5; bold = $true; color = '595959' }
+    @{ n = 'LBL_BUSDIR'; x = 336; y = 462; w = 50;  h = 26; t = 'Address bus'; size = 8; bold = $true; color = '595959' }
+    @{ n = 'LBL_BUSCTL'; x = 300; y = 23;  w = 120; h = 13; t = 'control: flags → sequencer'; size = 7.5; bold = $false; color = '2F5597' }
     @{ n = 'LBL_MASUNO'; x = 420; y = 254; w = 16;  h = 14; t = '+1';                   size = 8;  bold = $true;  color = '000000' }
 )
 

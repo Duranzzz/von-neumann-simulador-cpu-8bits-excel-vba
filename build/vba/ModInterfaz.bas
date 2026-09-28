@@ -153,7 +153,7 @@ Public Sub VistaInicial()
     CpuSet R_NMICRO, 0
     CpuSet R_MICRO, 0
     MicroListaMostrar
-    MicroTitulo T("Microprograma (pulsa STEP)")
+    MicroTitulo T("Microprogram (pulsa STEP)")
     DecodLimpiar
     CpuSet R_ULTMEM, -1
     MemPintarTodo

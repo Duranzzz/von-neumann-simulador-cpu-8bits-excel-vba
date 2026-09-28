@@ -262,7 +262,7 @@ try {
     # =============================================================
     #  MATRIZ DE MEMORIA 16 x 16 (celdas H:X)
     # =============================================================
-    $r = $ws.Range('H3:X3'); $r.Merge(); $r.Value2 = 'Memoria RAM · 256 posiciones × 8 bits (00h–FFh)'
+    $r = $ws.Range('H3:X3'); $r.Merge(); $r.Value2 = 'Main Memory (RAM) · 256 × 8 bits (00h–FFh)'
     $r.Font.Size = 11; $r.Font.Bold = $true; $r.Font.Color = (Hex2Rgb '1F3864')
     $cols16 = @('I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X')
     for ($k = 0; $k -lt 16; $k++) {
@@ -369,10 +369,10 @@ try {
     }
     $pd = $PanelDecod
     [void](Nueva-Caja $ws $pd.n (PX $pd.x) (PY $pd.y) (PL $pd.w) (PL $pd.h) 'FFF2CC' 'BF8F00' 0.75 5)
-    [void](Nueva-Etiqueta $ws 'DECOD_TIT' (PX ($pd.x + 5)) (PY ($pd.y + 2)) (PL 200) 12 'Decodificador' (8.5 * $FS) $true '7F6000' 1)
+    [void](Nueva-Etiqueta $ws 'DECOD_TIT' (PX ($pd.x + 5)) (PY ($pd.y + 2)) (PL 200) 12 'Decoder' (8.5 * $FS) $true '7F6000' 1)
     [void](Nueva-Etiqueta $ws 'DECOD_TXT' (PX ($pd.x + 5)) (PY ($pd.y + 16)) (PL ($pd.w - 10)) (PL 32) '' (8.5 * $FS) $false '7F6000' 1 $true 1)
     $lt = $ListaTitulo
-    [void](Nueva-Etiqueta $ws $lt.n (PX $lt.x) (PY $lt.y) (PL $lt.w) (PL $lt.h) 'Microprograma' (10.5 * $FS) $true '1F3864' 1)
+    [void](Nueva-Etiqueta $ws $lt.n (PX $lt.x) (PY $lt.y) (PL $lt.w) (PL $lt.h) 'Microprogram' (10.5 * $FS) $true '1F3864' 1)
     $lm = $ListaMicro
     for ($i = 1; $i -le $lm.n; $i++) {
         $py = $lm.y + ($i - 1) * $lm.sep
@@ -578,15 +578,15 @@ try {
         @('R.I. = IR (Instruction Register): opcode + operando de la instrucción en curso.', 10, $false, @('R.I. = IR (Instruction Register)')),
         @('RDM = MAR (Memory Address Register): dirección de la celda que se lee o escribe.', 10, $false, @('RDM = MAR (Memory Address Register)')),
         @('RIM = MDR (Memory Data Register): dato recién leído de la RAM o por escribir en ella.', 10, $false, @('RIM = MDR (Memory Data Register)')),
-        @('Acumulador = AX, y BX: registros de propósito general de 8 bits.', 10, $false, @('Acumulador = AX, y BX')),
-        @('REN1 y REN2: registros de entrada (temporales) de la ALU.', 10, $false, @('REN1 y REN2')),
-        @('R. Estado = Flags: ZF, CF, SF (exigidos por el parcial) y OF (de las diapositivas).', 10, $false, @('R. Estado = Flags')),
-        @('Decodificador y Secuenciador: la Unidad de Control; interpretan el opcode y emiten las micro-órdenes.', 10, $false, @('Decodificador y Secuenciador')),
-        @('Bus interno de datos: conecta PC, IR, AX, BX, MDR, ALU y REN1/REN2 (como en los diagramas del 8085/8086).', 10, $false, @('Bus interno de datos')),
+        @('Acumulador = AX (Accumulator), y BX: registros de propósito general de 8 bits.', 10, $false, @('Acumulador = AX (Accumulator), y BX')),
+        @('REN1 y REN2 = TMP1 y TMP2: registros temporales de entrada de la ALU.', 10, $false, @('REN1 y REN2 = TMP1 y TMP2')),
+        @('R. Estado = Flags (Status Register): ZF, CF, SF (exigidos por el parcial) y OF (de las diapositivas).', 10, $false, @('R. Estado = Flags (Status Register)')),
+        @('Decodificador = Decoder y Secuenciador = Sequencer: forman la Control Unit; interpretan el opcode y emiten las control signals.', 10, $false, @('Decodificador = Decoder y Secuenciador = Sequencer')),
+        @('Internal data bus: conecta PC, IR, AX, BX, MDR, ALU y TMP1/TMP2 (como en los diagramas del 8085/8086).', 10, $false, @('Internal data bus')),
         @('', 10, $false),
         @('2. Ciclo de instrucción (una micro-operación por ciclo de reloj)', 13, $true),
         @('FETCH:   F1 MAR ← PC   ·   F2 MDR ← M[MAR]   ·   F3 IR ← MDR   ·   F4 PC ← PC + 1', 10, $false, @('FETCH')),
-        @('DECODE:  D1 el Decodificador interpreta el opcode. Si la instrucción ocupa 2 bytes prepara el operando: D2 MAR ← PC · D3 MDR ← M[MAR] · D4 IR.op ← MDR · D5 PC ← PC + 1', 10, $false, @('DECODE')),
+        @('DECODE:  D1 el Decoder interpreta el opcode. Si la instrucción ocupa 2 bytes prepara el operando: D2 MAR ← PC · D3 MDR ← M[MAR] · D4 IR.op ← MDR · D5 PC ← PC + 1', 10, $false, @('DECODE')),
         @('EXECUTE: la ALU opera y actualiza los flags, se accede a memoria (LOAD/STORE) o se evalúa el salto.', 10, $false, @('EXECUTE')),
         @('STORE:   write-back: el resultado va al registro destino (AX/BX) o a la memoria (M[MAR] ← MDR).', 10, $false, @('STORE')),
         @('', 10, $false),

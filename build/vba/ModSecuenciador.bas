@@ -96,7 +96,7 @@ Private Sub IniciarInstruccion()
     EditorResaltar fila
     MemMarcarPC pc
     DecodLimpiar
-    MicroTitulo T("Microprograma: instrucci~on en ") & HexH(pc)
+    MicroTitulo T("Microprogram: instrucci~on en ") & HexH(pc)
     MicroListaMostrar
 End Sub
 
@@ -140,9 +140,9 @@ Private Sub CompletarMicroprograma(ByVal op As Long)
             AM "STORE", "S1", "M[MAR] <- MDR", "MEMWRITE"
 
         Case "ALU", "CMP"
-            AM "EXECUTE", "E1", "REN1 <- " & d, "XFER", d, "REN1"
-            AM "EXECUTE", "E2", "REN2 <- " & Nombre(src), "XFER", src, "REN2"
-            AM "EXECUTE", "E3", "ALU: REN1 " & IsaSimbolo(op) & " REN2, flags", "ALU", i.Mnem
+            AM "EXECUTE", "E1", "TMP1 <- " & d, "XFER", d, "REN1"
+            AM "EXECUTE", "E2", "TMP2 <- " & Nombre(src), "XFER", src, "REN2"
+            AM "EXECUTE", "E3", "ALU: TMP1 " & IsaSimbolo(op) & " TMP2, flags", "ALU", i.Mnem
             If i.Grupo = "CMP" Then
                 AM "STORE", "S1", "CMP descarta el resultado: solo quedan los flags", "NOTA"
             Else
@@ -150,12 +150,12 @@ Private Sub CompletarMicroprograma(ByVal op As Long)
             End If
 
         Case "UNARIA"          ' INC, DEC, NOT
-            AM "EXECUTE", "E1", "REN1 <- " & d, "XFER", d, "REN1"
+            AM "EXECUTE", "E1", "TMP1 <- " & d, "XFER", d, "REN1"
             If i.Mnem = "NOT" Then
-                AM "EXECUTE", "E2", "ALU: NOT REN1 (sin flags)", "ALU", "NOT"
+                AM "EXECUTE", "E2", "ALU: NOT TMP1 (sin flags)", "ALU", "NOT"
             Else
-                AM "EXECUTE", "E2", "REN2 <- 1", "XFER", "UNO", "REN2"
-                AM "EXECUTE", "E3", "ALU: REN1 " & IsaSimbolo(op) & ", flags (CF intacto)", "ALU", i.Mnem
+                AM "EXECUTE", "E2", "TMP2 <- 1", "XFER", "UNO", "REN2"
+                AM "EXECUTE", "E3", "ALU: TMP1 " & IsaSimbolo(op) & ", flags (CF intacto)", "ALU", i.Mnem
             End If
             AM "STORE", "S1", d & " <- ALU", "XFER", "ALU", d
 
@@ -164,7 +164,7 @@ Private Sub CompletarMicroprograma(ByVal op As Long)
             If Len(cond) = 0 Then
                 AM "EXECUTE", "E1", "PC <- IR.op (salto incondicional)", "XFER", "IRARG", "PC"
             Else
-                AM "EXECUTE", "E1", "Secuenciador consulta " & cond, "CHK", cond
+                AM "EXECUTE", "E1", "Sequencer consulta " & cond, "CHK", cond
                 AM "EXECUTE", "E2", "Si se cumple: PC <- IR.op", "JMPIF"
             End If
             AM "STORE", "S1", "Sin escritura (el PC ya apunta a la siguiente)", "NOTA"
@@ -176,6 +176,8 @@ Private Function Nombre(ByVal reg As String) As String
         Case "IRARG": Nombre = "IR.op"
         Case "IROP": Nombre = "IR"
         Case "UNO": Nombre = "1"
+        Case "REN1": Nombre = "TMP1"
+        Case "REN2": Nombre = "TMP2"
         Case Else: Nombre = reg
     End Select
 End Function
@@ -280,10 +282,10 @@ Private Sub MicroEjecutar(ByVal k As Long)
                 CompletarMicroprograma op
                 MicroListaMostrar
                 MicroListaResaltar k
-                MicroTitulo "Microprograma: " & IsaFormato(op)
-                Narrar fase & " | " & T("El Decodificador interpreta el opcode ") & HexH(op) & ": " & _
+                MicroTitulo "Microprogram: " & IsaFormato(op)
+                Narrar fase & " | " & T("El Decoder interpreta el opcode ") & HexH(op) & ": " & _
                        IsaFormato(op) & " (" & IsaInfo(op).Bytes & T(" byte(s), modo ") & IsaModo(op) & _
-                       T(") y avisa al Secuenciador, que prepara las micro~ordenes.")
+                       T(") y avisa al Sequencer, que prepara las control signals.")
                 detalle = "IR=" & Hex0x(op) & " -> " & IsaFormato(op)
             End If
 
@@ -301,7 +303,7 @@ Private Sub MicroEjecutar(ByVal k As Long)
         Case "CHK"
             CpuSet R_SALTO, IIf(CondicionCumple(a1), 1, 0)
             Transferir "FLG>SEC", a1
-            Narrar fase & " | " & T("El Secuenciador consulta el flag ") & Left$(a1, 2) & "=" & _
+            Narrar fase & " | " & T("El Sequencer consulta el flag ") & Left$(a1, 2) & "=" & _
                    IIf(FlagLeer(Left$(a1, 2)), 1, 0) & T(": la condici~on ") & a1 & _
                    IIf(CpuNum(R_SALTO) = 1, T(" SE CUMPLE, se tomar~a el salto."), T(" NO se cumple, no se salta."))
             detalle = a1 & " -> " & IIf(CpuNum(R_SALTO) = 1, "salta", "no salta")
@@ -342,9 +344,9 @@ End Function
 Private Function ExplicarXfer(ByVal cod As String, ByVal src As String, ByVal dst As String, ByVal v As Long) As String
     Select Case True
         Case cod = "F1"
-            ExplicarXfer = T("la direcci~on de la siguiente instrucci~on (") & HexH(v) & T(") sale por el bus de direcciones.")
+            ExplicarXfer = T("la direcci~on de la siguiente instrucci~on (") & HexH(v) & T(") sale por el address bus.")
         Case cod = "F3"
-            ExplicarXfer = T("el opcode (") & HexH(v) & T(") pasa del MDR al Registro de Instrucci~on.")
+            ExplicarXfer = T("el opcode (") & HexH(v) & T(") pasa del MDR al IR (Instruction Register).")
         Case cod = "D2"
             ExplicarXfer = T("la instrucci~on ocupa 2 bytes, as~i que se busca tambi~en su operando en ") & HexH(v) & "."
         Case cod = "D4"
@@ -353,11 +355,11 @@ Private Function ExplicarXfer(ByVal cod As String, ByVal src As String, ByVal ds
             ExplicarXfer = T("la direcci~on del operando (") & HexH(v) & T(") pasa al MAR.")
         Case src = "IRARG" And (dst = "AX" Or dst = "BX")
             ExplicarXfer = T("el dato inmediato ") & HexH(v) & " (" & v & T(") del IR se copia en ") & dst & _
-                           T(" por el bus interno, sin pasar por la ALU.")
+                           T(" por el internal data bus, sin pasar por la ALU.")
         Case (src = "AX" Or src = "BX") And (dst = "AX" Or dst = "BX")
             ExplicarXfer = T("el contenido de ") & src & " (" & HexH(v) & T(") se copia en ") & dst & "."
         Case dst = "REN1" Or dst = "REN2"
-            ExplicarXfer = T("el valor ") & HexH(v) & " (" & v & T(") entra en ") & dst & T(" de la ALU.")
+            ExplicarXfer = T("el valor ") & HexH(v) & " (" & v & T(") entra en ") & Nombre(dst) & T(" de la ALU.")
         Case src = "ALU"
             ExplicarXfer = T("write-back: el resultado ") & HexH(v) & " (" & v & T(") se guarda en ") & dst & "."
         Case src = "MDR"
