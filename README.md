@@ -15,6 +15,13 @@ registros `PC, IR, MAR, MDR, AX, BX`, flags `ZF, CF, SF` (más `OF`), un bus
 interno de datos, un editor de ensamblador y la memoria completa como
 matriz 16 × 16.
 
+| Documento | Qué contiene |
+|---|---|
+| [Manual de uso](docs/MANUAL.md) | Dónde se escribe el código, botones, colores del editor, errores y recetas rápidas |
+| [Documento del proyecto (PDF)](docs/Documento-Proyecto-SimuladorCPU.pdf) · [Word](docs/Documento-Proyecto-SimuladorCPU.docx) | Arquitectura, ciclo de instrucción, memoria, ISA, verificación y decisiones de diseño |
+| [Diapositivas de la defensa](docs/Defensa-SimuladorCPU.html) | Presentación animada de 10 minutos: se abre en el navegador (F, pantalla completa) |
+| [Tablero Kanban](https://github.com/users/Duranzzz/projects/6) | Tareas del proyecto con sus criterios de aceptación |
+
 ---
 
 ## Contenido
@@ -344,6 +351,14 @@ Fibonacci hasta desbordar 8 bits (`JC`; termina en 233).
 ---
 
 ## 8. Estructura del código
+
+| Carpeta o archivo | Contenido |
+|---|---|
+| [`SimuladorCPU8bits.xlsm`](SimuladorCPU8bits.xlsm) | El simulador (libro generado) |
+| [`build/`](build) | Scripts que generan y prueban el libro; el VBA en [`build/vba/`](build/vba) |
+| [`docs/`](docs) | Manual, documento del proyecto, diapositivas y capturas |
+| [`imgs/`](imgs) | Láminas de clase (`00`–`10`) y capturas de la gestión del proyecto (`11`–`21`) |
+| [`VideoTranscripcion.txt`](VideoTranscripcion.txt) | Transcripción del vídeo de clase usado como referencia |
 
 El `.xlsm` se **genera** con scripts: así el diseño es reproducible y el
 historial de Git muestra cambios legibles en texto.
