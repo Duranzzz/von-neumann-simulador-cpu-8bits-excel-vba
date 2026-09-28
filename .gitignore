@@ -15,6 +15,7 @@ help/
 # material de estudio personal (no es entregable)
 GUIA-ESTUDIO.md
 PLAN-COMMITS.md
+GUION-DEFENSA.md
 
 # dependencias del generador del documento Word
 build/doc/node_modules/
