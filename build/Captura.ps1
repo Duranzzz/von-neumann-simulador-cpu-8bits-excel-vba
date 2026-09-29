@@ -6,6 +6,7 @@
 #     .\Captura.ps1 -Pasos 0            estado inicial
 #     .\Captura.ps1 -Pasos 23           tras 23 micro-operaciones
 #     .\Captura.ps1 -Ejemplo '3. Mayor de dos números (CMP + JC)' -Pasos 40
+#     .\Captura.ps1 -Pasos 408 -Hoja Log -Area 'A1:Q40'   hoja Log tras el programa
 #  El libro NO se guarda.
 # =====================================================================
 param(
@@ -14,6 +15,8 @@ param(
     [string]$Salida = "$PSScriptRoot\captura.png",
     [int]$Ancho = 2600,
     [switch]$RecargarVba,
+    [string]$Hoja = 'Simulador',
+    [string]$Area = '',
     [string]$Libro = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -29,9 +32,9 @@ try {
     Write-Host "carga: $r"
     if ($Pasos -gt 0) { Write-Host ("corre: " + $ctx.App.Run('Test_Correr', $Pasos)) }
 
-    $ws = $wb.Worksheets.Item('Simulador')
+    $ws = $wb.Worksheets.Item($Hoja)
     $ps = $ws.PageSetup
-    $ps.PrintArea = '$A$1:$Y$49'
+    $ps.PrintArea = $(if ($Area) { $Area } else { '$A$1:$Y$49' })
     $ps.Orientation = 2
     $ps.Zoom = $false
     $ps.FitToPagesWide = 1
