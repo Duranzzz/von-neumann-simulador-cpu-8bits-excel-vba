@@ -360,6 +360,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
 .nodo { position: absolute; top: 558px; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 4px solid var(--papel); box-sizing: border-box; transition: transform .45s var(--rebote); cursor: pointer; }
 .activa .nodo { animation: aparece-nodo .6s var(--rebote) var(--d) both; }
 .nodo.on { transform: scale(1.7); }
+.nodo.cabeza { background: var(--papel) !important; box-shadow: inset 0 0 0 4px var(--menta); }
 .aguja { position: absolute; top: 580px; width: 2px; height: 104px; background: var(--tinta); transition: left .6s var(--suave); }
 .nota {
   position: absolute; left: 150px; top: 684px; width: 1000px; height: 220px; box-sizing: border-box; padding: 30px 36px;
@@ -1343,28 +1344,45 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
     ['e6809b2', '2026-09-26 10:24', 'docs', 'correct the project document and explain how to unblock macros', '#18'],
     ['df90cf7', '2026-09-26 12:18', 'docs', 'add the project evidence screenshots', '#19'],
     ['78f91a0', '2026-09-27 22:45', 'chore', 'ignore the personal defence script', ''],
-    ['eb0741a', '2026-09-28 09:30', 'docs', 'add the defence slide deck', '#16'],
-    ['85b01cd', '2026-09-28 10:48', 'docs', 'link the manual, the project document and the slides from the README', ''],
-    ['cc85152', '2026-09-28 15:16', 'feat', 'use English names for the CPU components', ''],
-    ['cbbd39b', '2026-09-28 15:16', 'build', 'rebuild the workbook', ''],
-    ['3cf347f', '2026-09-28 15:16', 'docs', 'use the English component names in the documentation', ''],
-    ['ebc2752', '2026-09-28 15:17', 'docs', 'update the slides with the English names and the latest commits', '']
+    ['0b708a3', '2026-09-28 09:23', 'docs', 'add the defence slide deck', '#16'],
+    ['69a6960', '2026-09-28 11:14', 'docs', 'link the manual, the project document and the slides from the README', ''],
+    ['917f46e', '2026-09-28 14:35', 'feat', 'use English names for the CPU components', ''],
+    ['150cb2a', '2026-09-28 16:08', 'build', 'rebuild the workbook', ''],
+    ['bfafe45', '2026-09-28 18:22', 'docs', 'use the English component names in the documentation', ''],
+    ['2529c81', '2026-09-28 20:41', 'docs', 'update the slides with the English names and the latest commits', ''],
+    ['624b80c', '2026-09-29 09:17', 'feat', 'make the memory segments and the Read/Write primitives visible', '#23'],
+    ['ce8c190', '2026-09-29 10:48', 'feat', 'redesign the look of the simulator sheets', '#23, #24'],
+    ['076414d', '2026-09-29 12:15', 'build', 'rebuild the workbook', '#23, #24'],
+    ['ec5b532', '2026-09-29 13:38', 'build', 'let the capture script take any sheet or range', ''],
+    ['d58a951', '2026-09-29 14:26', 'docs', 'move the base video material to its own folder', '#26'],
+    ['507b5b9', '2026-09-29 15:39', 'docs', 'number the project screenshots from 01 and retake the workbook ones', '#24, #26'],
+    ['e81fe28', '2026-09-29 16:42', 'docs', 'describe the memory segments, the primitives panel and the project management', '#23, #26'],
+    ['0956a1d', '2026-09-29 17:21', 'docs', 'retake the README screenshots', '#26'],
+    ['02ff4b1', '2026-09-29 18:05', 'docs', 'rewrite the project document in APA style', '#25'],
+    ['02d6ee8', '2026-09-29 18:48', 'docs', 'add a farewell slide and update the slide data', ''],
+    // el commit que trae esta diapositiva no puede citar su propio hash: se muestra como HEAD
+    ['HEAD', '2026-09-29 00:00', 'docs', 'show the full commit history on the history slide', '']
   ];
   var COLOR_TIPO = { feat: 'var(--azul)', fix: 'var(--coral)', docs: 'var(--menta)', build: 'var(--limon)', test: 'var(--orquidea)', chore: 'var(--tinta)' };
   var DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   (function () {
     var t0 = new Date(COMMITS[0][1].slice(0, 10) + 'T00:00:00'), tN = new Date(COMMITS[COMMITS.length - 1][1].slice(0, 10) + 'T00:00:00');
-    var nDias = Math.round((tN - t0) / 864e5) + 1, X0 = 170, ancho = 1580, porDia = ancho / nDias;
+    var nDias = Math.round((tN - t0) / 864e5) + 1, X0 = 170, ancho = 1580;
+    // cada día ocupa 1 + sus commits: los días con mucho trabajo se ensanchan y ningún punto tapa a otro
+    var nPorDia = [], ini = [], acum = 0, d;
+    for (d = 0; d < nDias; d++) nPorDia.push(0);
+    COMMITS.forEach(function (c) { c.dia = Math.round((new Date(c[1].slice(0, 10) + 'T00:00:00') - t0) / 864e5); c.k = nPorDia[c.dia]++; });
+    var unidad = ancho / (nDias + COMMITS.length);
+    for (d = 0; d < nDias; d++) { ini.push(X0 + acum * unidad); acum += 1 + nPorDia[d]; }
     var h = '';
-    for (var d = 0; d < nDias; d++) {
+    for (d = 0; d < nDias; d++) {
       var f = new Date(t0.getTime() + d * 864e5);
-      h += '<div class="dia ap" style="left:' + (X0 + d * porDia + porDia / 2).toFixed(0) + 'px;--d:' + (.5 + d * .06) + 's">' + DIAS[f.getDay()] + '<b>' + f.getDate() + '</b></div>';
+      h += '<div class="dia ap" style="left:' + (ini[d] + (1 + nPorDia[d]) * unidad / 2).toFixed(0) + 'px;--d:' + (.5 + d * .06) + 's">' + DIAS[f.getDay()] + '<b>' + f.getDate() + '</b></div>';
     }
     COMMITS.forEach(function (c, i) {
-      var f = new Date(c[1].replace(' ', 'T') + ':00'), x = X0 + (f - t0) / 864e5 * porDia;
-      if (i && x - COMMITS[i - 1].x < 32) x = COMMITS[i - 1].x + 32;   // commits muy seguidos: que no se tapen
+      var x = ini[c.dia] + (c.k + 1) * unidad;   // repartidos en orden dentro de su día
       c.x = x;
-      h += '<span class="nodo" data-i="' + i + '" style="left:' + x.toFixed(1) + 'px;background:' + COLOR_TIPO[c[2]] + ';--d:' + (.6 + i * .06).toFixed(2) + 's"></span>';
+      h += '<span class="nodo' + (c[0] === 'HEAD' ? ' cabeza' : '') + '" data-i="' + i + '" style="left:' + x.toFixed(1) + 'px;background:' + COLOR_TIPO[c[2]] + ';--d:' + (.6 + i * .06).toFixed(2) + 's"></span>';
     });
     $('#linea-tiempo').innerHTML = h;
     $('#commits-meta').textContent = COMMITS.length + ' commits · ' + nDias + ' días';
@@ -1380,8 +1398,9 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
       $('#aguja').style.left = (c.x - 1) + 'px';
       var tipo = $('#c-tipo'); cambiar(tipo, c[2]); tipo.style.background = c[2] === 'chore' ? 'var(--linea)' : COLOR_TIPO[c[2]];
       tipo.style.color = (c[2] === 'feat' || c[2] === 'test') ? 'var(--papel)' : 'var(--tinta)';
-      cambiar($('#c-hash'), c[0]); cambiar($('#c-fecha'), f.getDate() + ' sep · ' + c[1].slice(11));
-      cambiar($('#c-msg'), c[3]); cambiar($('#c-refs'), c[4] ? 'Refs ' + c[4] : 'sin tarea asociada');
+      var cabeza = c[0] === 'HEAD';
+      cambiar($('#c-hash'), c[0]); cambiar($('#c-fecha'), f.getDate() + ' sep · ' + (cabeza ? 'este commit' : c[1].slice(11)));
+      cambiar($('#c-msg'), c[3]); cambiar($('#c-refs'), cabeza ? 'el commit que publica esta diapositiva' : c[4] ? 'Refs ' + c[4] : 'sin tarea asociada');
       k = i;
     }
     mostrar(1);
