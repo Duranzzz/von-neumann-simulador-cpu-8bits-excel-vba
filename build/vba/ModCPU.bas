@@ -25,7 +25,7 @@ Public Const R_ZF As Long = 11
 Public Const R_CF As Long = 12
 Public Const R_SF As Long = 13
 Public Const R_OF As Long = 14
-Public Const R_FASE As Long = 15       ' FETCH | DECODE | EXECUTE | STORE | HALT | LISTO
+Public Const R_FASE As Long = 15       ' FETCH | DECODE | EXECUTE | STORE | HALT | READY
 Public Const R_MICRO As Long = 16      ' proxima micro-operacion a ejecutar (fila en _Micro)
 Public Const R_NMICRO As Long = 17     ' micro-operaciones de la instruccion en curso
 Public Const R_CICLOS As Long = 18     ' micro-operaciones ejecutadas (ciclos de reloj T)
@@ -147,7 +147,7 @@ Public Sub FlagEscribir(ByVal nombre As String, ByVal b As Boolean)
     If s Is Nothing Then Exit Sub
     s.TextFrame2.TextRange.Text = IIf(b, "1", "0")
     If b Then
-        s.Fill.ForeColor.RGB = RGB(192, 80, 77)
+        s.Fill.ForeColor.RGB = RGB(30, 58, 95)
         s.TextFrame2.TextRange.Font.Fill.ForeColor.RGB = RGB(255, 255, 255)
     Else
         s.Fill.ForeColor.RGB = RGB(255, 255, 255)
@@ -234,7 +234,7 @@ Public Sub CpuReset()
     For r = R_PC To R_OF
         CpuSet r, 0
     Next r
-    CpuSet R_FASE, "LISTO"
+    CpuSet R_FASE, "READY"
     CpuSet R_MICRO, 0
     CpuSet R_NMICRO, 0
     CpuSet R_CICLOS, 0

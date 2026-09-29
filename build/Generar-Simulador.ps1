@@ -217,9 +217,11 @@ try {
     $anchos = [ordered]@{ A = 6; B = 44; C = 210; D = 62; E = 8; F = ($S * $LAM_W); G = 10; H = 28 }
     foreach ($k in $anchos.Keys) { Set-AnchoPts $ws $k $anchos[$k] }
     foreach ($col in @('I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X')) { Set-AnchoPts $ws $col 24 }
-    Set-AnchoPts $ws 'Y' 6
+    Set-AnchoPts $ws 'Y' 18
     $ws.Rows(1).RowHeight = 58
     $ws.Rows(2).RowHeight = 6
+    $ws.Range('A1:Y1').Interior.Color = (Hex2Rgb 'F3F5F9')
+    $bb = $ws.Range('A1:Y1').Borders.Item(9); $bb.LineStyle = 1; $bb.Weight = 2; $bb.Color = (Hex2Rgb 'D3DAE6')
     $ws.Range('3:60').RowHeight = 16
 
     $script:DX = [double]$ws.Columns('F').Left
@@ -231,7 +233,8 @@ try {
     #  EDITOR DE ENSAMBLADOR (celdas B:D)
     # =============================================================
     $r = $ws.Range('B3:D3'); $r.Merge(); $r.Value2 = 'Programa en ensamblador'
-    $r.Font.Size = 11; $r.Font.Bold = $true; $r.Font.Color = (Hex2Rgb '1F3864')
+    $r.Font.Size = 11.5; $r.Font.Bold = $true; $r.Font.Color = (Hex2Rgb '1F3864')
+    $bb = $r.Borders.Item(9); $bb.LineStyle = 1; $bb.Weight = -4138; $bb.Color = (Hex2Rgb '1F3864')
     $ws.Range('B4').Value2 = 'Ejemplo:'
     $ws.Range('B4').Font.Bold = $true
     $ws.Range('C4').Interior.Color = (Hex2Rgb 'FFF2CC')
@@ -263,7 +266,8 @@ try {
     #  MATRIZ DE MEMORIA 16 x 16 (celdas H:X)
     # =============================================================
     $r = $ws.Range('H3:X3'); $r.Merge(); $r.Value2 = 'Main Memory (RAM) · 256 × 8 bits (00h–FFh)'
-    $r.Font.Size = 11; $r.Font.Bold = $true; $r.Font.Color = (Hex2Rgb '1F3864')
+    $r.Font.Size = 11.5; $r.Font.Bold = $true; $r.Font.Color = (Hex2Rgb '1F3864')
+    $bb = $r.Borders.Item(9); $bb.LineStyle = 1; $bb.Weight = -4138; $bb.Color = (Hex2Rgb '1F3864')
     $cols16 = @('I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X')
     for ($k = 0; $k -lt 16; $k++) {
         $c = $ws.Range("$($cols16[$k])4"); $c.Value2 = ('{0:X}' -f $k)
@@ -280,18 +284,24 @@ try {
     [void]$wb.Names.Add('MEM_GRID', "='Simulador'!" + $g.Address())
 
     # leyenda
-    $ley = @(@('I21', 'DDEBF7', 'J21', 'Código 00h–7Fh'), @('N21', 'FCE4D6', 'O21', 'Datos 80h–FFh'),
+    $ley = @(@('I21', 'DCE8F8', 'J21', 'Código 00h–7Fh'), @('N21', 'DDF2E6', 'O21', 'Datos 80h–FFh'),
         @('S21', 'FFE699', 'T21', 'leída'), @('V21', 'F8CBAD', 'W21', 'escrita'))
     foreach ($l in $ley) {
         $ws.Range($l[0]).Interior.Color = (Hex2Rgb $l[1]); $ws.Range($l[0]).Borders.LineStyle = 1
         $ws.Range($l[2]).Value2 = $l[3]; $ws.Range($l[2]).Font.Size = 8.5
     }
+    foreach ($sg in @(@('Y5:Y12', 'SEGMENTO DE CÓDIGO', 'DCE8F8', '2C4A7A'), @('Y13:Y20', 'SEGMENTO DE DATOS', 'DDF2E6', '2D6A4A'))) {
+        $rs = $ws.Range($sg[0]); $rs.Merge(); $rs.Value2 = $sg[1]; $rs.Orientation = 90
+        $rs.HorizontalAlignment = -4108; $rs.VerticalAlignment = -4108; $rs.WrapText = $false
+        $rs.Font.Bold = $true; $rs.Font.Size = 7.5; $rs.Font.Color = (Hex2Rgb $sg[3]); $rs.Interior.Color = (Hex2Rgb $sg[2])
+    }
     $ws.Range('H22').Value2 = 'Marco azul grueso = celda a la que apunta el PC. Puedes escribir un byte en cualquier celda (hex, #123 decimal).'
     $ws.Range('H22').Font.Size = 8; $ws.Range('H22').Font.Italic = $true; $ws.Range('H22').Font.Color = (Hex2Rgb '595959')
 
     # inspector
-    $r = $ws.Range('H23:X23'); $r.Merge(); $r.Value2 = 'Inspector de celda (selecciona una celda de la matriz)'
-    $r.Font.Bold = $true; $r.Interior.Color = (Hex2Rgb 'E7E6E6')
+    $r = $ws.Range('H23:X23'); $r.Merge(); $r.Value2 = 'Inspector de celda  ·  selecciona una celda de la matriz'
+    $r.Font.Bold = $true; $r.Font.Size = 10.5; $r.Font.Color = (Hex2Rgb '1F3864')
+    $bb = $r.Borders.Item(9); $bb.LineStyle = 1; $bb.Weight = 2; $bb.Color = (Hex2Rgb '1F3864')
     $filasInsp = @(@(24, 'Dirección', 'INSP_DIR'), @(25, 'Hexadecimal', 'INSP_HEX'), @(26, 'Binario', 'INSP_BIN'),
         @(27, 'Decimal', 'INSP_DEC'), @(28, 'Mnemónico', 'INSP_MNEM'))
     foreach ($fi in $filasInsp) {
@@ -302,8 +312,9 @@ try {
     }
 
     # panel del log (fórmulas sobre la hoja Log: lo más reciente arriba)
-    $r = $ws.Range('H30:X30'); $r.Merge(); $r.Value2 = 'Log de micro-operaciones (lo más reciente arriba · historial completo en la hoja Log)'
-    $r.Font.Bold = $true; $r.Interior.Color = (Hex2Rgb 'E7E6E6')
+    $r = $ws.Range('H30:X30'); $r.Merge(); $r.Value2 = 'Log de micro-operaciones  ·  lo más reciente arriba (historial completo en la hoja Log)'
+    $r.Font.Bold = $true; $r.Font.Size = 10.5; $r.Font.Color = (Hex2Rgb '1F3864')
+    $bb = $r.Borders.Item(9); $bb.LineStyle = 1; $bb.Weight = 2; $bb.Color = (Hex2Rgb '1F3864')
     for ($k = 1; $k -le 18; $k++) {
         $fila = 30 + $k
         $m = $ws.Range("H$($fila):X$($fila)"); $m.Merge()
@@ -316,7 +327,7 @@ try {
     # =============================================================
     #  BARRA DE CONTROL
     # =============================================================
-    [void](Nueva-Etiqueta $ws 'LBL_TITULO' 6 4 275 24 'Simulador de CPU · 8 bits' 15 $true '1F3864' 1)
+    [void](Nueva-Etiqueta $ws 'LBL_TITULO' 6 3 275 26 'Simulador de CPU · 8 bits' 17 $true '1F3864' 1)
     [void](Nueva-Etiqueta $ws 'LBL_SUBTITULO' 6 28 275 26 'Von Neumann · ISA x86 simplificada · 256 B de RAM · ciclo Fetch → Decode → Execute → Store' 8 $false '595959' 1 $true 1)
     $bx = $script:DX; $by = 12; $bh = 32
     $botones = @(
@@ -346,7 +357,8 @@ try {
     $cb.Name = 'CTL_ANIMAR'
     $cb.ControlFormat.LinkedCell = "'_CPU'!`$B`$24"
     $cb.OLEFormat.Object.Caption = 'Animar datos'
-    [void](Nueva-Etiqueta $ws 'LBL_CONTADOR' $GX 10 ($FIN_X - $GX) 18 'Instrucciones: 0    Ciclos T: 0' 11 $true '1F3864' 1)
+    $kpi = Nueva-Etiqueta $ws 'LBL_CONTADOR' $GX 8 ($FIN_X - $GX) 20 'Instrucciones: 0    Ciclos T: 0' 11.5 $true '1F3864' 1
+    $kpi.Fill.Visible = -1; $kpi.Fill.ForeColor.RGB = (Hex2Rgb 'E3EAF6'); $kpi.TextFrame2.MarginLeft = 8; $kpi.TextFrame2.VerticalAnchor = 3
     [void](Nueva-Etiqueta $ws 'LBL_AYUDA' $GX 30 ($FIN_X - $GX) 24 'STEP = 1 micro-operación (1 ciclo de reloj) · STEP INSTR = 1 instrucción · RUN usa la velocidad del deslizador; sin "Animar datos" va mucho más rápido.' 8 $false '595959' 1 $true 1)
 
     # botón de cargar ejemplo, sobre D4
@@ -359,7 +371,8 @@ try {
     # =============================================================
     foreach ($p in $Paneles) {
         [void](Nueva-Caja $ws $p.n (PX $p.x) (PY $p.y) (PL $p.w) (PL $p.h) $p.fill $p.line 1)
-        if ($p.titulo) { [void](Nueva-Etiqueta $ws ("TIT_" + $p.n) (PX $p.x) (PY ($p.y - 17)) 220 14 $p.titulo (10 * $FS) $false '404040' 1) }
+        $colTit = if ($p.n -eq 'PANEL_UC') { '2C4A7A' } elseif ($p.n -eq 'PANEL_UAL') { '5B3F99' } else { '8C4526' }
+        if ($p.titulo) { [void](Nueva-Etiqueta $ws ("TIT_" + $p.n) (PX $p.x) (PY ($p.y - 17)) 240 14 $p.titulo (10.5 * $FS) $true $colTit 1) }
     }
 
     # --- panel izquierdo: fases, decodificador, microprograma ---
@@ -383,7 +396,16 @@ try {
     $pn = $PanelNarracion
     [void](Nueva-Caja $ws $pn.n (PX $pn.x) (PY $pn.y) (PL $pn.w) (PL $pn.h) $PAL.PANEL_FILL 'BFBFBF' 0.75 5)
     [void](Nueva-Etiqueta $ws 'NARRA_TIT' (PX ($pn.x + 8)) (PY ($pn.y + 3)) (PL 200) 12 'Qué está pasando' (9 * $FS) $true '1F3864' 1)
-    [void](Nueva-Etiqueta $ws 'NARRA_TXT' (PX ($pn.x + 8)) (PY ($pn.y + 18)) (PL ($pn.w - 16)) (PL 40) '' (10.5 * $FS) $false '262626' 1 $true 1)
+    [void](Nueva-Etiqueta $ws 'NARRA_TXT' (PX ($pn.x + 8)) (PY ($pn.y + 18)) (PL ($pn.w - 16)) (PL 40) '' (11 * $FS) $false '262626' 1 $true 1)
+    [void](Nueva-Etiqueta $ws 'LBL_LEYENDA_DIAG' (PX ($pn.x + $pn.w - 470)) (PY ($pn.y + 3)) (PL 462) 12 'Naranja: camino activo  ·  Ámbar: registro que acaba de cambiar  ·  Azul marino: valor actual' (7.5 * $FS) $false '6B7280' 3)
+
+    # --- primitivas de memoria: Read(address) y Write(address, value) ---
+    $pr = @{ x = 385; y = 612; w = 176; h = 118 }
+    [void](Nueva-Caja $ws 'PRIM_BOX' (PX $pr.x) (PY $pr.y) (PL $pr.w) (PL $pr.h) 'FFFFFF' $PAL.MEM_LINE 0.75 5)
+    [void](Nueva-Etiqueta $ws 'PRIM_TIT' (PX ($pr.x + 6)) (PY ($pr.y + 5)) (PL ($pr.w - 12)) (PL 14) 'Primitivas de memoria' (8.5 * $FS) $true '8C4526' 1)
+    [void](Nueva-Etiqueta $ws 'PRIM_TXT' (PX ($pr.x + 6)) (PY ($pr.y + 23)) (PL ($pr.w - 12)) (PL 40) ("Read(address)  →  MemRead" + [char]13 + "Write(address, value)  →  MemWrite") (8 * $FS) $false '404040' 1 $true 1)
+    $ult = Nueva-Caja $ws 'PRIM_ULT' (PX ($pr.x + 8)) (PY ($pr.y + 66)) (PL ($pr.w - 16)) (PL 42) 'F4F6FA' 'BFBFBF' 0.75 5
+    Set-Texto $ult '–' (10 * $FS) $true '1F3864' 2 $false 3 'Consolas'
 
     # --- ventana de memoria ---
     $mt = $MEM_TABLA
@@ -410,7 +432,7 @@ try {
         }
     }
     $sec = $Cajas | Where-Object { $_.n -eq 'SEC' }
-    [void](Nueva-Etiqueta $ws 'SEC_TXT' (PX $sec.x) (PY ($sec.y + 30)) (PL $sec.w) (PL 30) 'LISTO' (14 * $FS) $true '2F5597' 2)
+    [void](Nueva-Etiqueta $ws 'SEC_TXT' (PX $sec.x) (PY ($sec.y + 30)) (PL $sec.w) (PL 30) 'READY' (14 * $FS) $true '2F5597' 2)
     $u = $CajaUno
     $sh = Nueva-Caja $ws $u.n (PX $u.x) (PY $u.y) (PL $u.w) (PL $u.h) 'FFFFFF' '000000' 0.75
     Set-Texto $sh '1' (10 * $FS) $true '000000' 2
@@ -518,7 +540,7 @@ try {
         Set-Valor $cpu.Cells(($k + 1), 1) $nombresCpu[$k]
         Set-Valor $cpu.Cells(($k + 1), 2) ([double]0)
     }
-    Set-Valor $cpu.Range('B15') 'LISTO'
+    Set-Valor $cpu.Range('B15') 'READY'
     Set-Valor $cpu.Range('B23') ([double]10)       # velocidad inicial: el máximo
     $cpu.Range('B24').Value2 = $true               # animación activada
     Set-Valor $cpu.Range('B29') ([double]-1)
@@ -560,6 +582,14 @@ try {
     $anchoLog = @(6, 6, 9, 6, 26, 30, 5, 7, 5, 5, 5, 5, 4, 4, 4, 4, 70)
     for ($k = 0; $k -lt $anchoLog.Count; $k++) { $lg.Columns($k + 1).ColumnWidth = $anchoLog[$k] }
     $lg.Activate(); $xl.ActiveWindow.SplitRow = 1; $xl.ActiveWindow.FreezePanes = $true
+    $xl.ActiveWindow.DisplayGridlines = $false
+    $banda = $lg.Range('A2:Q5000').FormatConditions.Add(2, 0, '=AND($A2<>"",MOD(ROW(),2)=0)')
+    $banda.Interior.Color = (Hex2Rgb 'F3F5F9')
+    foreach ($fz in @(@('FETCH', '2E75B6'), @('DECODE', 'B7791F'), @('EXECUTE', '6B4FA0'), @('STORE', '3F7D32'))) {
+        $fc = $lg.Range('C2:C5000').FormatConditions.Add(1, 3, ('="' + $fz[0] + '"'))
+        $fc.Font.Color = (Hex2Rgb $fz[1]); $fc.Font.Bold = $true
+    }
+    $lg.Tab.Color = (Hex2Rgb '7F8FA6')
 
     # =============================================================
     #  HOJA TEORIA
@@ -623,6 +653,12 @@ try {
         Set-Valor $cel $texto
         $cel.Font.Size = [double]$lineas[$k][1]
         $cel.Font.Bold = [bool]$lineas[$k][2]
+        if ([double]$lineas[$k][1] -ge 13) {
+            $cel.Font.Color = (Hex2Rgb '1F3864')
+            if ([double]$lineas[$k][1] -eq 13) {
+                $bb = $te.Range(('A{0}:F{0}' -f ($k + 1))).Borders.Item(9); $bb.LineStyle = 1; $bb.Weight = 2; $bb.Color = (Hex2Rgb 'B8C4D9')
+            }
+        }
         if ($lineas[$k].Count -gt 3) {
             foreach ($nombre in $lineas[$k][3]) {
                 $p = $texto.IndexOf([string]$nombre)
@@ -638,6 +674,8 @@ try {
     foreach ($n in @('_CPU', '_RAM', '_Micro', '_Rutas', '_Aristas', '_Ejemplos')) {
         $wb.Worksheets.Item($n).Visible = 2      # xlSheetVeryHidden
     }
+    $ws.Tab.Color = (Hex2Rgb '1F3864'); $te.Tab.Color = (Hex2Rgb '2D6A4A')
+    $te.Activate(); $xl.ActiveWindow.DisplayGridlines = $false
 
     # =============================================================
     #  VBA

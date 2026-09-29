@@ -148,7 +148,7 @@ End Sub
 Public Sub VistaInicial()
     ApagarRutas
     FaseMostrar ""
-    FijarTexto "SEC_TXT", "LISTO"
+    FijarTexto "SEC_TXT", "READY"
     Hoja(HOJA_MICRO).Range("A2:F41").ClearContents
     CpuSet R_NMICRO, 0
     CpuSet R_MICRO, 0
@@ -159,6 +159,7 @@ Public Sub VistaInicial()
     MemPintarTodo
     MemMarcarPC 0
     MemVentanaResaltar ""
+    PrimitivaMostrar "", ""
     EditorResaltar MemFilaEditor(0)
     CpuPintarTodo
     RelojMostrar

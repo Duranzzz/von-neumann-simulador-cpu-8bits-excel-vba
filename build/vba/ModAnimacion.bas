@@ -19,7 +19,7 @@ Option Explicit
 
 Private Const COL_ON As Long = 3243501       ' ED7D31 naranja
 Private Const COL_FLASH As Long = 49407      ' FFC000 ambar
-Private Const COL_CHIP As Long = 5066944     ' C0504D rojo de la lamina
+Private Const COL_CHIP As Long = 6240798     ' 1E3A5F azul marino (valor actual)
 Private Const VEL_MAX As Double = 900        ' puntos por segundo con el control al maximo
 Private Const T_MIN_TRAMO As Double = 0.12   ' duracion minima de un recorrido (s) al maximo
 
@@ -284,7 +284,7 @@ Public Sub ChipAlu(ByVal simbolo As String)
         s.Line.ForeColor.RGB = RGB(166, 166, 166)
     Else
         s.Fill.ForeColor.RGB = COL_CHIP
-        s.Line.ForeColor.RGB = RGB(150, 48, 45)
+        s.Line.ForeColor.RGB = RGB(18, 38, 63)
     End If
 End Sub
 

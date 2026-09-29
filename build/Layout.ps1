@@ -18,18 +18,18 @@
 # =====================================================================
 
 $Global:PAL = @{
-    UC_FILL = 'C5DCF0'; UC_LINE = '7F9DB9'
-    UAL_FILL = 'E2EFDA'; UAL_LINE = '9BBB59'
-    MEM_FILL = 'FCE4D6'; MEM_LINE = 'E39B6B'
-    CAJA_LINE = '000000'; CAJA_FILL = 'FFFFFF'
+    UC_FILL = 'DCE7F6'; UC_LINE = '9DB4D8'
+    UAL_FILL = 'ECE7F8'; UAL_LINE = 'B3A3DB'
+    MEM_FILL = 'FBE9DF'; MEM_LINE = 'E4A98A'
+    CAJA_LINE = '2B3441'; CAJA_FILL = 'FFFFFF'
     BUS_OFF = 'A6A6A6'; BUS_ON = 'ED7D31'; CTRL_OFF = '8EA9DB'
-    VAL_FILL = 'C0504D'; VAL_LINE = '96302D'; VAL_TEXT = 'FFFFFF'
+    VAL_FILL = '1E3A5F'; VAL_LINE = '12263F'; VAL_TEXT = 'FFFFFF'
     FLASH = 'FFC000'
     TXT = '000000'; TXT_TENUE = '7F7F7F'; FONDO = 'FFFFFF'
-    PANEL_FILL = 'F2F2F2'; PASO_ON = 'ED7D31'
+    PANEL_FILL = 'F4F6FA'; PASO_ON = 'ED7D31'
     FASE_OFF = 'E7E6E6'; FASE_FETCH = '5B9BD5'; FASE_DECODE = 'FFC000'
     FASE_EXEC = '8E7CC3'; FASE_STORE = '70AD47'
-    FLAG_ON = 'C0504D'; FLAG_OFF = 'FFFFFF'
+    FLAG_ON = '1E3A5F'; FLAG_OFF = 'FFFFFF'
 }
 
 $Global:LAM_W = 1024
@@ -119,7 +119,7 @@ $Global:PanelNarracion = @{ n = 'PANEL_NARRA'; x = 20; y = 748; w = 986; h = 60 
 # --- etiquetas sueltas ----------------------------------------------------
 $Global:Etiquetas = @(
     @{ n = 'LBL_MICRO';  x = 148; y = 246; w = 160; h = 18; t = 'Control signals';         size = 11; bold = $false; color = '000000' }
-    @{ n = 'LBL_MEMTIT'; x = 620; y = 466; w = 200; h = 18; t = 'Memory (window at MAR)'; size = 10; bold = $false; color = '000000' }
+    @{ n = 'LBL_MEMTIT'; x = 588; y = 466; w = 200; h = 18; t = 'Memory (window at MAR)'; size = 10; bold = $false; color = '000000' }
     @{ n = 'LBL_REN1';   x = 793; y = 236; w = 34;  h = 16; t = 'TMP 1';                size = 9;  bold = $false; color = '000000' }
     @{ n = 'LBL_REN2';   x = 924; y = 236; w = 40;  h = 16; t = 'TMP 2';                size = 9;  bold = $false; color = '000000' }
     @{ n = 'LBL_BUSDAT'; x = 470; y = 332; w = 170; h = 14; t = 'Internal data bus (8-bit)'; size = 8.5; bold = $true; color = '595959' }
