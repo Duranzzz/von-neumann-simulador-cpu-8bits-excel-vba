@@ -25,13 +25,13 @@ Guía práctica del archivo `SimuladorCPU8bits.xlsm`: qué hay en la pantalla,
 
 ## 2. Mapa de la pantalla
 
-![Zonas de la hoja Simulador](img/simulador_inicio.png)
+![Zonas de la hoja Simulador](../imgs/12-SimuladorInicio.png)
 
 | Zona | Dónde está | Para qué sirve |
 |---|---|---|
 | **Barra de control** | Arriba | Botones, velocidad y contadores. |
 | **Editor** | Izquierda | Aquí escribes el programa en ensamblador. |
-| **Diagrama** | Centro | La CPU: Unidad de Control, ALU y memoria. |
+| **Diagrama** | Centro | La CPU: Control Unit, ALU y memoria. |
 | **Matriz de memoria** | Derecha arriba | Los 256 bytes de RAM (`00h`–`FFh`). |
 | **Inspector** | Derecha, bajo la matriz | Detalle de la celda que selecciones. |
 | **Log** | Derecha abajo | Las últimas micro-operaciones ejecutadas. |
@@ -198,13 +198,15 @@ programas largos conviene desmarcarlo.
 - **Línea amarilla en el editor**: la instrucción que se está ejecutando.
 - **Indicador de fases** (`FETCH`, `DECODE`, `EXECUTE`, `STORE`): en qué fase
   del ciclo está. El color coincide con el de las diapositivas de clase.
-- **Microprograma**: la lista de micro-operaciones de la instrucción actual;
+- **Microprogram**: la lista de micro-operaciones de la instrucción actual;
   la naranja es la que acaba de ejecutarse, las grises ya pasaron.
 - **Bus iluminado en naranja**: por dónde viaja el dato en este instante. El
   rótulo ámbar lleva el valor de un registro a otro.
-- **Chips rojos**: el contenido de cada registro. Parpadean en ámbar al
-  recibir un valor nuevo.
-- **Flags**: `1` en rojo cuando están activos.
+- **Chips azul marino**: el contenido de cada registro. Parpadean en ámbar
+  al recibir un valor nuevo.
+- **Flags**: `1` en azul marino cuando están activos.
+- **Primitivas de memoria** (dentro del bloque de memoria): la última
+  llamada a `Read(address)` (amarillo) o `Write(address, value)` (salmón).
 - **Matriz de memoria**: marco azul grueso = celda a la que apunta el PC;
   amarillo = última celda leída; salmón = última escrita.
 - **Panel «Qué está pasando»**: la explicación en palabras del paso actual.
@@ -236,6 +238,9 @@ la hoja **Teoria** y en el `README.md`.
 - 256 celdas: la fila indica la decena hexadecimal (`00`, `10`, …, `F0`) y la
   columna la unidad (`0`–`F`). La celda de la fila `80` y columna `2` es la
   dirección **`82h`**.
+- **Dos segmentos**: el de **código** (`00h–7Fh`, azul) y el de **datos**
+  (`80h–FFh`, verde), separados por una línea gruesa y con su rótulo a la
+  derecha de la matriz.
 - **Selecciona** cualquier celda y el **inspector** muestra su valor en
   hexadecimal, binario, decimal (con y sin signo) y qué instrucción sería.
 - **Puedes escribir directamente en una celda** para cambiar un dato o una

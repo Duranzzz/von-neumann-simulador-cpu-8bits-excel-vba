@@ -7,7 +7,7 @@ instrucciones tipo x86 simplificado y una memoria de 256 bytes.
 Proyecto del **Primer Parcial de Arquitectura de Computadoras (SIS-131)**,
 Universidad Católica Boliviana «San Pablo».
 
-![Simulador en plena ejecución de ADD AX, BX](docs/img/simulador_alu.png)
+![Simulador en plena ejecución de ADD AX, BX](imgs/09-SimuladorEjecucion.png)
 
 El diagrama reproduce la lámina de clase (Control Unit, Arithmetic Logic
 Unit y Main Memory, con los nombres técnicos en inglés) y le añade lo que
@@ -21,7 +21,8 @@ matriz 16 × 16.
 | [Manual de uso](docs/MANUAL.md) | Dónde se escribe el código, botones, colores del editor, errores y recetas rápidas |
 | [Documento del proyecto (PDF)](docs/Documento-Proyecto-SimuladorCPU.pdf) · [Word](docs/Documento-Proyecto-SimuladorCPU.docx) | Arquitectura, ciclo de instrucción, memoria, ISA, verificación y decisiones de diseño |
 | [Diapositivas de la defensa](docs/Defensa-SimuladorCPU.html) | Presentación animada de 10 minutos: se abre en el navegador (F, pantalla completa) |
-| [Tablero Kanban](https://github.com/users/Duranzzz/projects/6) | Tareas del proyecto con sus criterios de aceptación |
+| [Tablero Kanban](https://github.com/users/Duranzzz/projects/6) | Las 26 tareas del proyecto con sus criterios de aceptación ([sección 11](#11-gestión-del-proyecto)) |
+| [Video base](video/README.md) | El video sobre el ciclo de instrucción que sirvió de referencia, con sus láminas y la transcripción |
 
 ---
 
@@ -37,6 +38,7 @@ matriz 16 × 16.
 8. [Estructura del código](#8-estructura-del-código)
 9. [Construir y probar](#9-construir-y-probar)
 10. [Decisiones de diseño](#10-decisiones-de-diseño)
+11. [Gestión del proyecto](#11-gestión-del-proyecto)
 
 ---
 
@@ -69,12 +71,14 @@ matriz 16 × 16.
    limita a iluminar buses y registros y va mucho más rápido.
 6. Mientras corre:
    - la **línea amarilla del editor** es la instrucción en ejecución;
-   - el **indicador de fases** y la lista **Microprograma** marcan la
+   - el **indicador de fases** y la lista **Microprogram** marcan la
      micro-operación actual;
    - el **bus activo** se ilumina en naranja por encima de los demás y un
      rótulo ámbar lleva el valor de un registro a otro;
    - en la **matriz de memoria**, el marco azul es el PC, el amarillo la
      última celda leída y el salmón la última escrita;
+   - el panel **Primitivas de memoria** muestra la última llamada
+     `Read(address)` o `Write(address, value)`;
    - el **log** (abajo a la derecha, y completo en la hoja `Log`) lista cada
      micro-operación con el estado de los registros.
 7. **Inspector**: selecciona cualquier celda de la matriz para ver su valor
@@ -169,12 +173,19 @@ Ejemplo, `ADD AX, 05h` (2 bytes): F1–F4, D1–D5, `E1 TMP1 ← AX`,
 - **256 posiciones de 8 bits**, direcciones `00h`–`FFh` (una dirección de 8
   bits da 2⁸ = 256 celdas).
 - **Segmento de código** `00h–7Fh` y **segmento de datos** `80h–FFh`,
-  diferenciados por color en la matriz.
+  separados en la matriz por color (azul y verde), por una línea divisoria
+  entre `7Fh` y `80h` y por un rótulo lateral para cada segmento.
 - Primitivas `MemRead(dir)` y `MemWrite(dir, valor)` en `ModMemoria` (las
   `Read(address)` / `Write(address, value)` del enunciado; `Write` es una
-  palabra reservada de VBA).
+  palabra reservada de VBA). Cada llamada se ve en vivo en el panel
+  **Primitivas de memoria** del diagrama —amarillo para `Read(11h) → 32h`,
+  salmón para `Write(82h, 0Fh)`—, en la narración y en el log.
 - Una celda vacía vale `00h`, que es el opcode de `HLT`: si un programa se
   sale de su código, la CPU se detiene en lugar de ejecutar basura.
+
+![Matriz de memoria con los segmentos de código y datos](imgs/10-MatrizMemoria.png)
+
+![La instrucción STORE escribe en 82h y el panel muestra Write(82h, 00h)](imgs/13-PrimitivasMemoria.png)
 
 ---
 
@@ -357,9 +368,9 @@ Fibonacci hasta desbordar 8 bits (`JC`; termina en 233).
 |---|---|
 | [`SimuladorCPU8bits.xlsm`](SimuladorCPU8bits.xlsm) | El simulador (libro generado) |
 | [`build/`](build) | Scripts que generan y prueban el libro; el VBA en [`build/vba/`](build/vba) |
-| [`docs/`](docs) | Manual, documento del proyecto, diapositivas y capturas |
-| [`imgs/`](imgs) | Láminas de clase (`00`–`10`) y capturas de la gestión del proyecto (`11`–`21`) |
-| [`VideoTranscripcion.txt`](VideoTranscripcion.txt) | Transcripción del vídeo de clase usado como referencia |
+| [`docs/`](docs) | Manual, documento del proyecto (Word y PDF) y diapositivas |
+| [`imgs/`](imgs) | Capturas del proyecto: tablero y commits (`01`–`05`), README (`06`–`08`) y simulador (`09`–`13`) |
+| [`video/`](video) | Material del video base: láminas (`01`–`10`), transcripción y acceso directo |
 
 El `.xlsm` se **genera** con scripts: así el diseño es reproducible y el
 historial de Git muestra cambios legibles en texto.
@@ -370,7 +381,7 @@ build/
 ├── Generar-Simulador.ps1 Construye el libro completo
 ├── Verificar.ps1         Batería de pruebas (ALU, ensamblador, programas)
 ├── Exportar-Doc.ps1      Regenera la tabla ISA y la traza de este README
-├── Captura.ps1           Imagen PNG de la hoja (para revisar y documentar)
+├── Captura.ps1           Imagen PNG de una hoja o de un rango (para documentar)
 ├── Probar-Vba.ps1        Recarga solo el VBA sobre el libro ya generado
 ├── Diagnosticar-Vba.ps1  Localiza el módulo que rompe la compilación
 ├── Emitir-Svg.ps1        Vista previa SVG del diagrama
@@ -463,6 +474,33 @@ Notas técnicas para quien toque el código:
 
 ---
 
-**Bibliografía:** *Informática básica*. Eduardo Alcalde Lancharro y Miguel
-García López. McGraw-Hill. Diapositivas de la materia (*Ciclos del CPU*,
-*Hitos y Registros*, *Componentes*).
+## 11. Gestión del proyecto
+
+El trabajo se organizó en un [tablero Kanban](https://github.com/users/Duranzzz/projects/6)
+de GitHub Projects con cinco columnas: *Backlog*, *To Do*, *In Progress*,
+*In Review / Testing* y *Done*. Cada tarea es un issue del repositorio con descripción,
+objetivo, criterios de aceptación, responsable, fecha y enlace a lo que
+entrega; las tarjetas avanzan columna por columna y se cierran al cumplir sus
+criterios.
+
+| Tipo | Tareas |
+|---|---|
+| `design` | Análisis del enunciado, arquitectura y mapa de memoria, ISA (#1–#3) |
+| `feature` | Memoria, CPU, Control Unit, ensamblador, animación, controles, log, ejemplos, resaltado, hoja Teoria, segmentos y primitivas, rediseño (#4–#11, #15, #22–#24) |
+| `infra` | Construcción automática del libro, entrega de enlaces (#12, #21) |
+| `testing` | Batería de pruebas automáticas (#13) |
+| `bug` | Avisos de «número almacenado como texto» (#17) |
+| `docs` | Documentación, diapositivas, revisión, capturas, ensayo, documento APA, imágenes (#14, #16, #18–#20, #25, #26) |
+
+Los commits siguen el formato `tipo(ámbito): descripción` y citan la tarea
+que entregan con `Refs #N`.
+
+---
+
+**Bibliografía**
+
+- Alcalde Lancharro, E., y García López, M. *Informática básica*. McGraw-Hill.
+- Filippi, J. (2020, 15 de junio). *2 Estructura de un computador Ciclo de
+  Instrucción Ej1* [Video]. YouTube. https://www.youtube.com/watch?v=q4MAxVeNny4
+- Diapositivas de la materia: *Ciclos del CPU*, *Hitos y Registros* y
+  *Componentes*.
