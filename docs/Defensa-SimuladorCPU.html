@@ -352,7 +352,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
 /* ================= 7 · commits ================= */
 .eje { position: absolute; left: 150px; top: 556px; width: 1620px; height: 5px; border-radius: 5px; background: var(--tinta); transform-origin: left; }
 .activa .eje { animation: dibuja 1.4s var(--suave) .3s both; }
-.dia { position: absolute; z-index: 2; background: var(--papel); border-radius: 10px; padding: 2px 0 4px; top: 590px; font-family: var(--f-mono); font-size: 15px; color: var(--tinta-2); text-align: center; width: 120px; margin-left: -60px; letter-spacing: .08em; }
+.dia { position: absolute; z-index: 2; text-shadow: 0 0 4px var(--papel), 0 0 8px var(--papel), 0 0 12px var(--papel); top: 590px; font-family: var(--f-mono); font-size: 15px; color: var(--tinta-2); text-align: center; width: 120px; margin-left: -60px; letter-spacing: .08em; }
 .dia::before { content: ""; position: absolute; left: 50%; top: -40px; width: 1.5px; height: 26px; background: var(--linea); }
 .dia b { display: block; font-family: var(--f-titulo); font-size: 30px; color: var(--tinta); font-weight: 700; letter-spacing: 0; }
 .nodo { position: absolute; top: 558px; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 4px solid var(--papel); box-sizing: border-box; transition: transform .45s var(--rebote); cursor: pointer; }
@@ -571,23 +571,23 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
     <header class="ceja ap" style="--d:.05s"><span class="chip">Arquitectura</span><span class="meta">Von Neumann · 8 bits</span></header>
     <h2 class="t2">Una CPU, una memoria y un solo camino</h2>
 
-    <div class="panel ap" style="left:96px;top:360px;width:560px;height:580px;background:var(--azul-t);--d:.3s"><span class="rot">Unidad de Control</span></div>
-    <div class="panel ap" style="left:690px;top:360px;width:520px;height:580px;background:var(--menta-t);--d:.4s"><span class="rot">ALU y registros</span></div>
-    <div class="panel ap" style="left:1244px;top:360px;width:580px;height:580px;background:var(--coral-t);--d:.5s"><span class="rot">Memoria · 256 × 8</span></div>
+    <div class="panel ap" style="left:96px;top:360px;width:560px;height:580px;background:var(--azul-t);--d:.3s"><span class="rot">Control Unit</span></div>
+    <div class="panel ap" style="left:690px;top:360px;width:520px;height:580px;background:var(--menta-t);--d:.4s"><span class="rot">Arithmetic Logic Unit</span></div>
+    <div class="panel ap" style="left:1244px;top:360px;width:580px;height:580px;background:var(--coral-t);--d:.5s"><span class="rot">Main Memory · 256 × 8</span></div>
 
     <svg class="cables abs ap" style="left:0;top:0;width:1920px;height:1080px;--d:.7s" viewBox="0 0 1920 1080">
       <path data-c="dir" d="M236,450 V422 H1394 V450"/>
       <path data-c="sel" d="M1504,505 H1532 V467 H1560"/>
       <path data-c="dato" d="M1600,468 H1532 V815 H1504"/>
       <path data-c="bus" d="M1284,815 H1250 V906 H636 V505 H616"/>
-      <text x="962" y="410">bus de direcciones</text>
-      <text x="820" y="932">bus interno de datos</text>
+      <text x="962" y="410">address bus</text>
+      <text x="820" y="932">internal data bus</text>
     </svg>
 
     <div class="caja ap" data-r="pc" style="left:136px;top:450px;width:200px;height:110px;--d:.55s"><span class="n">PC</span><span class="v">00h</span></div>
     <div class="caja ap" data-r="ir" style="left:376px;top:450px;width:240px;height:110px;--d:.6s"><span class="n">IR</span><span class="v">–</span></div>
-    <div class="caja ap" data-r="dec" style="left:136px;top:600px;width:480px;height:100px;--d:.65s"><span class="n">Decodificador</span><span class="v" style="font-size:32px">–</span></div>
-    <div class="caja ap" style="left:136px;top:730px;width:480px;height:120px;--d:.7s"><span class="n">Secuenciador</span><span class="pasos-sec" id="pasos-sec"><i>F1</i><i>F2</i><i>F3</i><i>F4</i><i>D1</i></span></div>
+    <div class="caja ap" data-r="dec" style="left:136px;top:600px;width:480px;height:100px;--d:.65s"><span class="n">Decoder</span><span class="v" style="font-size:32px">–</span></div>
+    <div class="caja ap" style="left:136px;top:730px;width:480px;height:120px;--d:.7s"><span class="n">Sequencer</span><span class="pasos-sec" id="pasos-sec"><i>F1</i><i>F2</i><i>F3</i><i>F4</i><i>D1</i></span></div>
     <span class="mas1" id="mas1" style="left:300px;top:418px">+1</span>
 
     <div class="flag ap" style="left:730px;top:450px;--d:.6s">ZF</div>
@@ -1165,7 +1165,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
   var MICRO = [
     ['F1', 'MAR ' + FL + ' PC', 'azul'], ['F2', 'MDR ' + FL + ' M[MAR]', 'azul'], ['F3', 'IR ' + FL + ' MDR', 'azul'], ['F4', 'PC ' + FL + ' PC + 1', 'azul'],
     ['D1', 'decodifica 32h', 'orquidea'],
-    ['E1', 'REN1 ' + FL + ' AX', 'coral'], ['E2', 'REN2 ' + FL + ' BX', 'coral'], ['E3', 'ALU: REN1 + REN2, flags', 'coral'],
+    ['E1', 'TMP1 ' + FL + ' AX', 'coral'], ['E2', 'TMP2 ' + FL + ' BX', 'coral'], ['E3', 'ALU: TMP1 + TMP2, flags', 'coral'],
     ['S1', 'AX ' + FL + ' ALU', 'menta']
   ];
   (function () {
@@ -1280,7 +1280,10 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
     ['40dee82', '2026-09-25 16:32', 'feat', 'bold the names in the reference sheet', '#22'],
     ['57f3dc8', '2026-09-25 19:48', 'build', 'rebuild the workbook', '#17, #22'],
     ['e6809b2', '2026-09-26 10:24', 'docs', 'correct the project document and explain how to unblock macros', '#18'],
-    ['df90cf7', '2026-09-26 12:18', 'docs', 'add the project evidence screenshots', '#19']
+    ['df90cf7', '2026-09-26 12:18', 'docs', 'add the project evidence screenshots', '#19'],
+    ['78f91a0', '2026-09-27 22:45', 'chore', 'ignore the personal defence script', ''],
+    ['eb0741a', '2026-09-28 09:30', 'docs', 'add the defence slide deck', '#16'],
+    ['85b01cd', '2026-09-28 10:48', 'docs', 'link the manual, the project document and the slides from the README', '']
   ];
   var COLOR_TIPO = { feat: 'var(--azul)', fix: 'var(--coral)', docs: 'var(--menta)', build: 'var(--limon)', test: 'var(--orquidea)', chore: 'var(--tinta)' };
   var DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -1294,6 +1297,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
     }
     COMMITS.forEach(function (c, i) {
       var f = new Date(c[1].replace(' ', 'T') + ':00'), x = X0 + (f - t0) / 864e5 * porDia;
+      if (i && x - COMMITS[i - 1].x < 32) x = COMMITS[i - 1].x + 32;   // commits muy seguidos: que no se tapen
       c.x = x;
       h += '<span class="nodo" data-i="' + i + '" style="left:' + x.toFixed(1) + 'px;background:' + COLOR_TIPO[c[2]] + ';--d:' + (.6 + i * .06).toFixed(2) + 's"></span>';
     });
