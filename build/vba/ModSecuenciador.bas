@@ -231,7 +231,8 @@ Private Sub MicroEjecutar(ByVal k As Long)
         Case "MEMREAD"
             d = CpuNum(R_MAR)
             v = MemRead(d)
-            Narrar fase & " | " & texto & T(": el Selector localiza la celda ") & HexH(d) & _
+            PrimitivaMostrar "Read(" & HexH(d) & T(") -> ") & HexH(v), "R"
+            Narrar fase & " | " & texto & ": Read(" & HexH(d) & T("). El Selector localiza la celda ") & HexH(d) & _
                    T(" y su contenido (") & HexH(v) & T(") llega al MDR por el bus de datos.")
             Transferir "MAR>SEL", HexH(d)
             RegEscribir "SEL", d
@@ -241,21 +242,22 @@ Private Sub MicroEjecutar(ByVal k As Long)
             Transferir "MEM>MDR", HexH(v)
             RegEscribir "MDR", v
             Destello "VAL_MDR"
-            detalle = "MAR=" & Hex0x(d) & ", MDR=" & Hex0x(v)
+            detalle = "MAR=" & Hex0x(d) & ", MDR=" & Hex0x(v) & "  Read(" & Hex0x(d) & ")"
 
         Case "MEMWRITE"
             d = CpuNum(R_MAR)
             v = CpuNum(R_MDR)
-            Narrar fase & " | " & texto & T(": el dato del MDR (") & HexH(v) & _
-                   T(") se escribe en la celda ") & HexH(d) & "."
+            Narrar fase & " | " & texto & ": Write(" & HexH(d) & ", " & HexH(v) & T("). El dato del MDR se escribe en la celda ") & _
+                   HexH(d) & "."
             Transferir "MAR>SEL", HexH(d)
             RegEscribir "SEL", d
             Transferir "SEL>MEM", HexH(d)
             Transferir "MDR>MEM", HexH(v)
             MemWrite d, v
+            PrimitivaMostrar "Write(" & HexH(d) & ", " & HexH(v) & ")", "W"
             MemMarcarAcceso d, "W"
             MemVentanaResaltar "W"
-            detalle = "RAM[" & Hex0x(d) & "] <- " & Hex0x(v)
+            detalle = "RAM[" & Hex0x(d) & "] <- " & Hex0x(v) & "  Write(" & Hex0x(d) & ", " & Hex0x(v) & ")"
 
         Case "INCPC"
             v = (CpuNum(R_PC) + 1) And &HFF

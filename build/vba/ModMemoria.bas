@@ -20,10 +20,11 @@ Option Explicit
 Public Const SEG_DATOS As Long = &H80
 
 ' colores de la matriz
-Private Const C_COD As Long = 16247773       ' DDEBF7
-Private Const C_DAT As Long = 14083324       ' FCE4D6
+Private Const C_COD As Long = 16312540       ' DCE8F8 azul: segmento de codigo
+Private Const C_DAT As Long = 15135453       ' DDF2E6 verde menta: segmento de datos
 Private Const C_LEER As Long = 10086143      ' 99E6FF -> amarillo claro (BGR de FFE699)
 Private Const C_ESCR As Long = 11389944      ' ADCBF8 -> salmon (BGR de F8CBAD)
+Private Const C_BASE As Long = 16447220      ' F4F6FA gris azulado: sin acceso todavia
 
 ' =====================================================================
 '  PRIMITIVAS
@@ -104,6 +105,13 @@ Public Sub MemPintar(ByVal direccion As Long)
     Else
         c.BorderAround xlContinuous, xlThin, , RGB(191, 191, 191)
     End If
+
+    ' linea divisoria entre el segmento de codigo (00h-7Fh) y el de datos (80h-FFh)
+    If direccion \ 16 = 7 Then
+        With c.Borders(xlEdgeBottom): .LineStyle = xlContinuous: .Weight = xlMedium: .Color = RGB(31, 56, 100): End With
+    ElseIf direccion \ 16 = 8 Then
+        With c.Borders(xlEdgeTop): .LineStyle = xlContinuous: .Weight = xlMedium: .Color = RGB(31, 56, 100): End With
+    End If
     Application.EnableEvents = True
 End Sub
 
@@ -133,6 +141,24 @@ Public Sub MemMarcarPC(ByVal direccion As Long)
     CpuSet R_ULTPC, direccion And &HFF
     If anterior >= 0 And anterior <> direccion Then MemPintar anterior
     MemPintar direccion
+End Sub
+
+' =====================================================================
+'  PANEL "PRIMITIVAS DE MEMORIA" DEL DIAGRAMA
+'  Muestra la ultima llamada a Read(address) o Write(address, value):
+'  amarillo = lectura, salmon = escritura (los colores de la matriz).
+' =====================================================================
+Public Sub PrimitivaMostrar(ByVal texto As String, ByVal tipo As String)
+    Dim s As Shape
+    Set s = Forma("PRIM_ULT")
+    If s Is Nothing Then Exit Sub
+    If Len(texto) = 0 Then texto = ChrW(8211)
+    s.TextFrame2.TextRange.Text = texto
+    Select Case tipo
+        Case "R": s.Fill.ForeColor.RGB = C_LEER
+        Case "W": s.Fill.ForeColor.RGB = C_ESCR
+        Case Else: s.Fill.ForeColor.RGB = C_BASE
+    End Select
 End Sub
 
 ' =====================================================================
