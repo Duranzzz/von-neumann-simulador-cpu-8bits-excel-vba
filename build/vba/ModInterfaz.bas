@@ -147,6 +147,7 @@ End Sub
 ' Deja el diagrama en el estado de "listo para empezar"
 Public Sub VistaInicial()
     ApagarRutas
+    AluSenalesReposo
     FaseMostrar ""
     FijarTexto "SEC_TXT", "READY"
     Hoja(HOJA_MICRO).Range("A2:F41").ClearContents
@@ -182,6 +183,26 @@ Public Function Ui_Inicializar() As String
 fallo:
     Ui_Inicializar = "ERR " & Err.Number & ": " & Err.Description
 End Function
+
+' Al abrir el libro (ThisWorkbook.Workbook_Open): estado inicial con el
+' programa que haya en el editor. Si alguien guardo el libro a mitad de
+' una ejecucion, al abrirlo no quedan registros, log ni memoria de ella.
+Public Sub Ui_EstadoInicial()
+    On Error GoTo fallo
+    Application.ScreenUpdating = False
+    CpuSet R_CORRIENDO, 0
+    CpuSet R_PAUSA, 0
+    CpuReset
+    LogLimpiar
+    Ensamblar
+    VistaInicial
+    Application.ScreenUpdating = True
+    ThisWorkbook.Saved = True          ' abrir no cuenta como un cambio
+    Exit Sub
+fallo:
+    Application.ScreenUpdating = True
+    Application.EnableEvents = True
+End Sub
 
 ' Tabla de la ISA en la hoja Teoria, generada desde ModISA (una sola fuente)
 Public Sub TeoriaEscribirISA()

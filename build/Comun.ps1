@@ -108,4 +108,16 @@ function Global:Actualizar-Vba($wb, [string]$carpetaVba) {
             }
         }
     }
+    # eventos del libro: estado inicial al abrir y cerrar sin preguntar si guardar
+    $libro = Join-Path $carpetaVba 'ThisWorkbook.cls.txt'
+    if (Test-Path $libro) {
+        $texto = Get-Content -Path $libro -Raw -Encoding UTF8
+        foreach ($c in $vbp.VBComponents) {
+            if ($c.Type -eq 100 -and $c.Name -eq $wb.CodeName) {
+                $cm = $c.CodeModule
+                if ($cm.CountOfLines -gt 0) { $cm.DeleteLines(1, $cm.CountOfLines) }
+                $cm.AddFromString($texto)
+            }
+        }
+    }
 }

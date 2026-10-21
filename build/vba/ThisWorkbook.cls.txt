@@ -1,0 +1,21 @@
+Option Explicit
+
+' =====================================================================
+'  Codigo del libro (ThisWorkbook)
+'   - Al abrir: la CPU vuelve al estado inicial (registros a cero, log
+'     vacio y el programa del editor ensamblado otra vez en memoria).
+'   - Al cerrar: no se pregunta si guardar. Lo que cambia al usar el
+'     simulador (registros, log, memoria, resaltados) se descarta y el
+'     archivo queda como estaba. Para conservar un programa propio del
+'     editor, se guarda con Ctrl+S antes de cerrar.
+' =====================================================================
+
+Private Sub Workbook_Open()
+    On Error Resume Next
+    Ui_EstadoInicial
+End Sub
+
+Private Sub Workbook_BeforeClose(Cancel As Boolean)
+    ' marcar el libro como guardado evita el dialogo "Desea guardar..."
+    Me.Saved = True
+End Sub
