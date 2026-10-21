@@ -7,10 +7,17 @@ Option Explicit
 '  Cada instruccion se descompone en micro-operaciones agrupadas en las
 '  4 fases del ciclo de instruccion:
 '
-'    FETCH    F1 MAR <- PC      F2 MDR <- M[MAR]   F3 IR <- MDR   F4 PC <- PC+1
+'    FETCH    F1 MAR <- PC      F2 MDR <- M[MAR]   F3 IR <- MDR
+'             F4-F5 PC <- PC+1 en la ALU (no hay incrementador propio):
+'                   F4 ALU INC con Operand 1 = PC y Operand 2 = 1 (sin flags)
+'                   F5 PC <- ALU
 '    DECODE   D1 el Decodificador interpreta el opcode
 '             (si la instruccion ocupa 2 bytes, prepara el operando:
-'              D2 MAR <- PC  D3 MDR <- M[MAR]  D4 IR.op <- MDR  D5 PC <- PC+1)
+'              D2 MAR <- PC  D3 MDR <- M[MAR]  D4 IR.op <- MDR  D5-D6 PC <- PC+1)
+'
+'  El Sequencer maneja la ALU con tres senales: Operand 1 (selector: TMP1 o
+'  PC), Operand 2 (selector: TMP2 o la constante 1) y Operation (ADD, SUB,
+'  INC, DEC, AND, OR, XOR, NOT).
 '    EXECUTE  la ALU opera, se accede a memoria o se evalua el salto
 '    STORE    write-back: resultado al registro destino o a memoria
 '
@@ -18,8 +25,8 @@ Option Explicit
 '  oculta _Micro (A fase | B codigo | C texto RTL | D accion | E arg1 | F arg2)
 '  y se ejecuta una fila por cada pulso de reloj (STEP).
 '
-'  Acciones:  XFER src dst | MEMREAD | MEMWRITE | INCPC | DECODE
-'             ALU op | CHK cond | JMPIF | HALT | NOTA
+'  Acciones:  XFER src dst | MEMREAD | MEMWRITE | DECODE
+'             ALU op (INCPC = PC + 1 sin flags) | CHK cond | JMPIF | HALT | NOTA
 ' =====================================================================
 
 Private Const N_MAX_MICRO As Long = 40
@@ -88,7 +95,7 @@ Private Sub IniciarInstruccion()
     AM "FETCH", "F1", "MAR <- PC", "XFER", "PC", "MAR"
     AM "FETCH", "F2", "MDR <- M[MAR]", "MEMREAD"
     AM "FETCH", "F3", "IR <- MDR", "XFER", "MDR", "IROP"
-    AM "FETCH", "F4", "PC <- PC + 1", "INCPC"
+    AgregarIncPC "FETCH", "F", 4
     AM "DECODE", "D1", "Decodificar el opcode del IR", "DECODE"
     CpuSet R_MICRO, 1
 
@@ -109,7 +116,7 @@ Private Sub CompletarMicroprograma(ByVal op As Long)
         AM "DECODE", "D2", "MAR <- PC", "XFER", "PC", "MAR"
         AM "DECODE", "D3", "MDR <- M[MAR]", "MEMREAD"
         AM "DECODE", "D4", "IR.op <- MDR", "XFER", "MDR", "IRARG"
-        AM "DECODE", "D5", "PC <- PC + 1", "INCPC"
+        AgregarIncPC "DECODE", "D", 5
     End If
 
     If i.Op2 = "IMM" Then src = "IRARG" Else src = i.Op2
@@ -142,7 +149,7 @@ Private Sub CompletarMicroprograma(ByVal op As Long)
         Case "ALU", "CMP"
             AM "EXECUTE", "E1", "TMP1 <- " & d, "XFER", d, "REN1"
             AM "EXECUTE", "E2", "TMP2 <- " & Nombre(src), "XFER", src, "REN2"
-            AM "EXECUTE", "E3", "ALU: TMP1 " & IsaSimbolo(op) & " TMP2, flags", "ALU", i.Mnem
+            AM "EXECUTE", "E3", "ALU " & IIf(i.Mnem = "CMP", "SUB", i.Mnem) & ": Op1 = TMP1, Op2 = TMP2, flags", "ALU", i.Mnem
             If i.Grupo = "CMP" Then
                 AM "STORE", "S1", "CMP descarta el resultado: solo quedan los flags", "NOTA"
             Else
@@ -152,10 +159,10 @@ Private Sub CompletarMicroprograma(ByVal op As Long)
         Case "UNARIA"          ' INC, DEC, NOT
             AM "EXECUTE", "E1", "TMP1 <- " & d, "XFER", d, "REN1"
             If i.Mnem = "NOT" Then
-                AM "EXECUTE", "E2", "ALU: NOT TMP1 (sin flags)", "ALU", "NOT"
+                AM "EXECUTE", "E2", "ALU NOT: Op1 = TMP1 (sin flags)", "ALU", "NOT"
             Else
-                AM "EXECUTE", "E2", "TMP2 <- 1", "XFER", "UNO", "REN2"
-                AM "EXECUTE", "E3", "ALU: TMP1 " & IsaSimbolo(op) & ", flags (CF intacto)", "ALU", i.Mnem
+                ' el 1 llega por el selector del Operand 2: no hace falta cargarlo en TMP2
+                AM "EXECUTE", "E2", "ALU " & i.Mnem & ": Op1 = TMP1, Op2 = 1 (CF intacto)", "ALU", i.Mnem
             End If
             AM "STORE", "S1", d & " <- ALU", "XFER", "ALU", d
 
@@ -169,6 +176,15 @@ Private Sub CompletarMicroprograma(ByVal op As Long)
             End If
             AM "STORE", "S1", "Sin escritura (el PC ya apunta a la siguiente)", "NOTA"
     End Select
+End Sub
+
+' PC <- PC + 1 hecho por la ALU, como en el paso 5 de la busqueda de la
+' lamina, en dos pulsos: el Sequencer pone Operand 1 = PC, Operand 2 = 1 y
+' Operation = INC (la ALU no carga los flags), y luego el resultado vuelve
+' al PC por el bus interno. Codigos n y n+1 con la letra de la fase.
+Private Sub AgregarIncPC(ByVal fase As String, ByVal letra As String, ByVal n As Long)
+    AM fase, letra & n, "ALU INC: Op1 = PC, Op2 = 1 (sin flags)", "ALU", "INCPC"
+    AM fase, letra & (n + 1), "PC <- ALU", "XFER", "ALU", "PC"
 End Sub
 
 Private Function Nombre(ByVal reg As String) As String
@@ -196,7 +212,7 @@ End Function
 Private Sub MicroEjecutar(ByVal k As Long)
     Dim ws As Worksheet, fase As String, codigo As String, texto As String
     Dim accion As String, a1 As String, a2 As String
-    Dim v As Long, d As Long, r As Long, op As Long, detalle As String, narr As String
+    Dim v As Long, d As Long, r As Long, op As Long, b As Long, detalle As String, narr As String
 
     Set ws = Hoja(HOJA_MICRO)
     fase = ws.Cells(k + 1, 1).Value
@@ -210,6 +226,7 @@ Private Sub MicroEjecutar(ByVal k As Long)
     FaseMostrar fase
     MicroListaResaltar k
     ApagarRutas
+    AluSenalesReposo
     MemVentanaResaltar ""
 
     Select Case accion
@@ -259,15 +276,6 @@ Private Sub MicroEjecutar(ByVal k As Long)
             MemVentanaResaltar "W"
             detalle = "RAM[" & Hex0x(d) & "] <- " & Hex0x(v) & "  Write(" & Hex0x(d) & ", " & Hex0x(v) & ")"
 
-        Case "INCPC"
-            v = (CpuNum(R_PC) + 1) And &HFF
-            Narrar fase & " | " & texto & T(": el PC se incrementa y apunta a ") & HexH(v) & "."
-            Transferir "PC+1", HexH(v)
-            RegEscribir "PC", v
-            MemMarcarPC v
-            Destello "VAL_PC"
-            detalle = "PC=" & Hex0x(v)
-
         Case "DECODE"
             op = CpuNum(R_IROP)
             Transferir "IR>DEC", HexH(op)
@@ -292,15 +300,38 @@ Private Sub MicroEjecutar(ByVal k As Long)
             End If
 
         Case "ALU"
-            EncenderRuta "REN1>ALU"
-            If a1 <> "NOT" Then EncenderRuta "REN2>ALU"      ' NOT es unaria: solo usa REN1
-            Pausa 0.1
-            v = CpuNum(R_REN1)
-            r = AluOperar(a1, v, CpuNum(R_REN2))
-            ChipAlu IsaSimbolo(CpuNum(R_IROP))
-            Transferir "ALU>FLG", TextoFlagsCorto()
-            Narrar fase & " | " & texto & ": " & ExplicarAlu(a1, v, CpuNum(R_REN2), r)
-            detalle = "ALU=" & Hex0x(r) & "  " & TextoFlags()
+            ' las tres senales del Sequencer a la ALU: Operand 1, Operand 2 y Operation
+            If a1 = "INCPC" Then
+                ' PC + 1: la ALU incrementa, pero el Sequencer no habilita la
+                ' carga del registro de estado (los flags de la instruccion
+                ' anterior tienen que llegar intactos a un salto condicional)
+                v = CpuNum(R_PC): b = 1
+                MuxElegir "A", "PC": EncenderRuta "PC>ALU"
+                MuxElegir "B", "1": EncenderRuta "UNO>ALU"
+                AluOperacion "INC": EncenderRuta "OP>ALU"
+                Pausa 0.1
+                r = AluOperar("INC", v, b, False)
+                ChipAlu "+1"
+                Narrar fase & " | " & texto & ": el Sequencer elige Operand 1 = PC (" & HexH(v) & _
+                       "), Operand 2 = 1 y Operation = INC. La ALU da " & HexH(r) & _
+                       " sin cargar el registro de estado: los flags no cambian."
+                detalle = "Op1=PC=" & Hex0x(v) & " Op2=1 INC -> ALU=" & Hex0x(r) & " (flags sin cambios)"
+            Else
+                v = CpuNum(R_REN1)
+                MuxElegir "A", "TMP1": EncenderRuta "REN1>ALU"
+                If a1 = "INC" Or a1 = "DEC" Then
+                    b = 1: MuxElegir "B", "1": EncenderRuta "UNO>ALU"
+                ElseIf a1 <> "NOT" Then                        ' NOT es unaria: solo Operand 1
+                    b = CpuNum(R_REN2): MuxElegir "B", "TMP2": EncenderRuta "REN2>ALU"
+                End If
+                AluOperacion IIf(a1 = "CMP", "SUB", a1): EncenderRuta "OP>ALU"
+                Pausa 0.1
+                r = AluOperar(a1, v, b)
+                ChipAlu IsaSimbolo(CpuNum(R_IROP))
+                Transferir "ALU>FLG", TextoFlagsCorto()
+                Narrar fase & " | " & texto & ": " & ExplicarAlu(a1, v, b, r)
+                detalle = "ALU=" & Hex0x(r) & "  " & TextoFlags()
+            End If
 
         Case "CHK"
             CpuSet R_SALTO, IIf(CondicionCumple(a1), 1, 0)
@@ -353,6 +384,8 @@ Private Function ExplicarXfer(ByVal cod As String, ByVal src As String, ByVal ds
             ExplicarXfer = T("la instrucci~on ocupa 2 bytes, as~i que se busca tambi~en su operando en ") & HexH(v) & "."
         Case cod = "D4"
             ExplicarXfer = T("el operando (") & HexH(v) & T(") se guarda en la segunda mitad del IR.")
+        Case src = "ALU" And dst = "PC"
+            ExplicarXfer = T("el resultado de la ALU (") & HexH(v) & T(") vuelve al PC, que ya apunta a la siguiente direcci~on.")
         Case dst = "MAR"
             ExplicarXfer = T("la direcci~on del operando (") & HexH(v) & T(") pasa al MAR.")
         Case src = "IRARG" And (dst = "AX" Or dst = "BX")

@@ -185,10 +185,27 @@ End Function
 '    INC / DEC  no tocan CF
 '    AND OR XOR CF = 0, OF = 0
 '    NOT        no altera ningun flag
+'
+'  conFlags = False: la ALU calcula pero el Sequencer no habilita la carga
+'  del registro de estado. Es el caso de PC <- PC + 1 en FETCH: si el
+'  incremento tocara ZF, un CMP seguido de JZ perderia su resultado al
+'  buscar el JZ.
 ' =====================================================================
-Public Function AluOperar(ByVal mn As String, ByVal a As Long, ByVal b As Long) As Long
+Public Function AluOperar(ByVal mn As String, ByVal a As Long, ByVal b As Long, _
+                          Optional ByVal conFlags As Boolean = True) As Long
     Dim r As Long, bruto As Long
     a = a And &HFF: b = b And &HFF
+
+    If Not conFlags Then
+        Select Case mn
+            Case "INC": r = (a + 1) And &HFF
+            Case "ADD": r = (a + b) And &HFF
+            Case Else: Err.Raise vbObjectError + 4, "AluOperar", "Solo INC y ADD admiten operar sin flags: " & mn
+        End Select
+        CpuSet R_ALU, r
+        AluOperar = r
+        Exit Function
+    End If
 
     Select Case mn
         Case "ADD"

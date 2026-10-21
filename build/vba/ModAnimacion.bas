@@ -22,6 +22,7 @@ Private Const COL_FLASH As Long = 49407      ' FFC000 ambar
 Private Const COL_CHIP As Long = 6240798     ' 1E3A5F azul marino (valor actual)
 Private Const VEL_MAX As Double = 900        ' puntos por segundo con el control al maximo
 Private Const T_MIN_TRAMO As Double = 0.12   ' duracion minima de un recorrido (s) al maximo
+Private Const N_FILAS_MICRO As Long = 15      ' filas del panel Microprogram (MICROP_01..15)
 
 ' =====================================================================
 '  VELOCIDAD
@@ -215,7 +216,7 @@ Public Sub MicroListaMostrar()
     Dim ws As Worksheet, i As Long, n As Long, s As Shape
     Set ws = Hoja(HOJA_MICRO)
     n = CpuNum(R_NMICRO)
-    For i = 1 To 13
+    For i = 1 To N_FILAS_MICRO
         Set s = Forma("MICROP_" & Format$(i, "00"))
         If Not s Is Nothing Then
             If i <= n Then
@@ -231,7 +232,7 @@ End Sub
 
 Public Sub MicroListaResaltar(ByVal actual As Long)
     Dim i As Long, s As Shape
-    For i = 1 To 13
+    For i = 1 To N_FILAS_MICRO
         Set s = Forma("MICROP_" & Format$(i, "00"))
         If Not s Is Nothing Then
             If i = actual Then
@@ -286,6 +287,51 @@ Public Sub ChipAlu(ByVal simbolo As String)
         s.Fill.ForeColor.RGB = COL_CHIP
         s.Line.ForeColor.RGB = RGB(18, 38, 63)
     End If
+End Sub
+
+' =====================================================================
+'  SENALES DEL SEQUENCER A LA ALU
+'  Operation (que operacion hace la ALU) y los dos selectores de operando.
+'  Solo estan activas en la micro-operacion que usa la ALU.
+' =====================================================================
+Public Sub AluOperacion(ByVal op As String)
+    Dim s As Shape
+    Set s = Forma("VAL_ALUOP")
+    If s Is Nothing Then Exit Sub
+    If Len(op) = 0 Then
+        s.TextFrame2.TextRange.Text = ChrW(8211)
+        s.Fill.ForeColor.RGB = RGB(217, 217, 217)
+        s.Line.ForeColor.RGB = RGB(166, 166, 166)
+    Else
+        s.TextFrame2.TextRange.Text = op
+        s.Fill.ForeColor.RGB = COL_CHIP
+        s.Line.ForeColor.RGB = COL_ON
+    End If
+End Sub
+
+' Selector "A" (Operand 1) o "B" (Operand 2): muestra la entrada elegida
+Public Sub MuxElegir(ByVal cual As String, ByVal entrada As String)
+    Dim s As Shape
+    FijarTexto "TXT_MUX" & cual, entrada
+    Set s = Forma("CAJA_MUX" & cual)
+    If s Is Nothing Then Exit Sub
+    s.Line.ForeColor.RGB = COL_ON
+    s.Line.Weight = 2
+    s.Fill.ForeColor.RGB = RGB(252, 228, 214)
+End Sub
+
+Public Sub AluSenalesReposo()
+    Dim k As Variant, s As Shape
+    For Each k In Array("A", "B")
+        FijarTexto "TXT_MUX" & k, IIf(k = "A", "Op 1", "Op 2")
+        Set s = Forma("CAJA_MUX" & k)
+        If Not s Is Nothing Then
+            s.Line.ForeColor.RGB = RGB(0, 0, 0)
+            s.Line.Weight = 1
+            s.Fill.ForeColor.RGB = RGB(255, 255, 255)
+        End If
+    Next k
+    AluOperacion ""
 End Sub
 
 Public Sub Narrar(ByVal texto As String)

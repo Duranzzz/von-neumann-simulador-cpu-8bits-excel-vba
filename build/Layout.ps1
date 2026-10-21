@@ -22,7 +22,9 @@ $Global:PAL = @{
     UAL_FILL = 'ECE7F8'; UAL_LINE = 'B3A3DB'
     MEM_FILL = 'FBE9DF'; MEM_LINE = 'E4A98A'
     CAJA_LINE = '2B3441'; CAJA_FILL = 'FFFFFF'
-    BUS_OFF = 'A6A6A6'; BUS_ON = 'ED7D31'; CTRL_OFF = '8EA9DB'
+    BUS_OFF = 'A6A6A6'; BUS_ON = 'ED7D31'; CTRL_OFF = '7B61A8'
+    # buses en reposo segun su tipo (el activo siempre es naranja)
+    BUS_DIR = '2E75B6'; BUS_DAT = '548235'
     VAL_FILL = '1E3A5F'; VAL_LINE = '12263F'; VAL_TEXT = 'FFFFFF'
     FLASH = 'FFC000'
     TXT = '000000'; TXT_TENUE = '7F7F7F'; FONDO = 'FFFFFF'
@@ -51,8 +53,8 @@ $Global:Cajas = @(
     @{ n = 'IR';    x = 320; y = 150; w = 138; h = 47; etiqueta = 'IR';             etx = 320; ety = 130; chip = 96 }
     @{ n = 'PC';    x = 360; y = 238; w = 56;  h = 46; etiqueta = 'PC';             etx = 348; ety = 218; chip = 46 }
 
-    @{ n = 'REN1';  x = 792; y = 206; w = 74;  h = 28; etiqueta = '';               etx = 0;   ety = 0;   chip = 66 }
-    @{ n = 'REN2';  x = 884; y = 206; w = 74;  h = 28; etiqueta = '';               etx = 0;   ety = 0;   chip = 66 }
+    @{ n = 'REN1';  x = 792; y = 256; w = 74;  h = 28; etiqueta = '';               etx = 0;   ety = 0;   chip = 66 }
+    @{ n = 'REN2';  x = 884; y = 256; w = 74;  h = 28; etiqueta = '';               etx = 0;   ety = 0;   chip = 66 }
     @{ n = 'AX';    x = 575; y = 250; w = 85;  h = 38; etiqueta = 'AX (Accumulator)'; etx = 572; ety = 231; chip = 78 }
     @{ n = 'BX';    x = 670; y = 250; w = 85;  h = 38; etiqueta = 'BX';             etx = 670; ety = 231; chip = 78 }
 
@@ -61,8 +63,20 @@ $Global:Cajas = @(
     @{ n = 'MDR';   x = 722; y = 425; w = 170; h = 45; etiqueta = 'MDR';            etx = 722; ety = 405; chip = 80 }
 )
 
-# fuente constante "1" para INC/DEC (entra en REN2)
-$Global:CajaUno = @{ n = 'UNO'; x = 976; y = 208; w = 24; h = 24; t = '1' }
+# constante "1": entrada del selector del operando 2. La usan INC, DEC y el
+# PC + 1 de la busqueda, que tambien lo calcula la ALU (no hay incrementador)
+$Global:CajaUno = @{ n = 'UNO'; x = 962; y = 205; w = 24; h = 24; t = '1' }
+
+# Selectores de operando (multiplexores) a la entrada de la ALU. El Sequencer
+# elige que entra en cada una: Operand 1 = TMP1 o PC; Operand 2 = TMP2 o 1.
+#   cx = centro; la base (entradas) va abajo y el lado corto (salida) arriba
+$Global:Muxes = @(
+    @{ n = 'MUXA'; cx = 829; y0 = 204; y1 = 230; mediaArriba = 13; mediaAbajo = 25; t = 'Op 1' }
+    @{ n = 'MUXB'; cx = 921; y0 = 204; y1 = 230; mediaArriba = 13; mediaAbajo = 25; t = 'Op 2' }
+)
+# Operation: la senal de control con la que el Sequencer elige la operacion de
+# la ALU (ADD, SUB, INC, DEC, AND, OR, XOR, NOT)
+$Global:ChipOperacion = @{ n = 'VAL_ALUOP'; x = 954; y = 100; w = 48; h = 22; etx = 948; ety = 84; etiqueta = 'Operation' }
 
 # Flags: caja con 4 celdas de 1 bit
 $Global:Flags = @{
@@ -111,7 +125,8 @@ $Global:Fases = @(
 $Global:FaseGeo = @{ y = 332; w = 70; h = 28 }
 $Global:PanelDecod = @{ n = 'PANEL_DECOD'; x = 20; y = 368; w = 298; h = 50 }
 $Global:ListaTitulo = @{ n = 'LBL_MICROPROG'; x = 20; y = 425; w = 298; h = 20 }
-$Global:ListaMicro = @{ x = 20; y = 448; w = 298; h = 20; sep = 21.5; n = 13 }
+# 15 filas: el microprograma mas largo (ADD AX, imm) tiene F1-F5, D1-D6, E1-E3 y S1
+$Global:ListaMicro = @{ x = 20; y = 448; w = 298; h = 17; sep = 19.2; n = 15 }
 
 # --- narración bajo el diagrama ------------------------------------------
 $Global:PanelNarracion = @{ n = 'PANEL_NARRA'; x = 20; y = 748; w = 986; h = 60 }
@@ -120,12 +135,11 @@ $Global:PanelNarracion = @{ n = 'PANEL_NARRA'; x = 20; y = 748; w = 986; h = 60 
 $Global:Etiquetas = @(
     @{ n = 'LBL_MICRO';  x = 148; y = 246; w = 160; h = 18; t = 'Control signals';         size = 11; bold = $false; color = '000000' }
     @{ n = 'LBL_MEMTIT'; x = 588; y = 466; w = 200; h = 18; t = 'Memory (window at MAR)'; size = 10; bold = $false; color = '000000' }
-    @{ n = 'LBL_REN1';   x = 793; y = 236; w = 34;  h = 16; t = 'TMP 1';                size = 9;  bold = $false; color = '000000' }
-    @{ n = 'LBL_REN2';   x = 924; y = 236; w = 40;  h = 16; t = 'TMP 2';                size = 9;  bold = $false; color = '000000' }
-    @{ n = 'LBL_BUSDAT'; x = 470; y = 332; w = 170; h = 14; t = 'Internal data bus (8-bit)'; size = 8.5; bold = $true; color = '595959' }
-    @{ n = 'LBL_BUSDIR'; x = 336; y = 462; w = 50;  h = 26; t = 'Address bus'; size = 8; bold = $true; color = '595959' }
+    @{ n = 'LBL_REN1';   x = 793; y = 286; w = 34;  h = 16; t = 'TMP 1';                size = 9;  bold = $false; color = '000000' }
+    @{ n = 'LBL_REN2';   x = 924; y = 286; w = 40;  h = 16; t = 'TMP 2';                size = 9;  bold = $false; color = '000000' }
+    @{ n = 'LBL_BUSDAT'; x = 470; y = 332; w = 170; h = 14; t = 'Internal data bus (8-bit)'; size = 8.5; bold = $true; color = '548235' }
+    @{ n = 'LBL_BUSDIR'; x = 336; y = 462; w = 50;  h = 26; t = 'Address bus'; size = 8; bold = $true; color = '2E75B6' }
     @{ n = 'LBL_BUSCTL'; x = 300; y = 23;  w = 120; h = 13; t = 'control: flags → sequencer'; size = 7.5; bold = $false; color = '2F5597' }
-    @{ n = 'LBL_MASUNO'; x = 420; y = 254; w = 16;  h = 14; t = '+1';                   size = 8;  bold = $true;  color = '000000' }
 )
 
 # --- micro-órdenes decorativas bajo el secuenciador ----------------------
@@ -150,18 +164,21 @@ $Global:Nodos = [ordered]@{
     P_MDR_OUT_MEM = @(866, 472); P_MEM_WR = @(822, 612)
     P_IR_DEC = @(389, 150);   P_DEC_IN = @(389, 112)
     P_DEC_SEC = @(318, 86);   P_SEC_IN = @(284, 86)
-    P_PC_R1 = @(418, 250);    P_PC_R2 = @(418, 274)
     P_FLG_SEC = @(573, 60);   P_SEC_TOP = @(262, 60)
     # --- UAL ---
     P_ALU_FLG = @(801, 74);   P_FLG_IN = @(737, 74)
-    P_REN1_OUT = @(829, 204); P_ALU_A = @(829, 178)
-    P_REN2_OUT = @(921, 204); P_ALU_B = @(921, 178)
-    P_UNO = @(974, 220);      P_REN2_R = @(960, 220)
+    P_REN1_OUT = @(829, 256); P_ALU_A = @(829, 178)
+    P_REN2_OUT = @(921, 256); P_ALU_B = @(921, 178)
+    # selectores: entrada de abajo (TMP), entrada lateral (PC o 1) y salida
+    P_MUXA_IN = @(829, 230);  P_MUXA_L = @(810, 217);  P_MUXA_OUT = @(829, 204)
+    P_MUXB_IN = @(921, 230);  P_MUXB_R = @(940, 217);  P_MUXB_OUT = @(921, 204)
+    P_UNO = @(962, 217);      P_PC_OPA = @(416, 250)
+    P_OP_CHIP = @(954, 111);  P_ALU_OPIN = @(942, 111)
     # --- puertos sobre el bus de datos ---
     P_PC_BUS = @(404, 286);   P_IR_BUS = @(450, 199)
     P_AX = @(617, 290);       P_BX = @(712, 290)
     P_ALU_OUT = @(812, 150);  P_MDR_BUS = @(800, 423)
-    P_REN1_IN = @(829, 236);  P_REN2_IN = @(921, 236)
+    P_REN1_IN = @(829, 284);  P_REN2_IN = @(921, 284)
     # --- uniones del bus de datos (ordenadas de izquierda a derecha) ---
     J_PC = @(404, $BY); J_IR = @(450, $BY); J_AX = @(617, $BY); J_BX = @(712, $BY)
     J_ALU = @(775, $BY); J_MDR = @(800, $BY); J_REN1 = @(829, $BY); J_REN2 = @(921, $BY)
@@ -178,12 +195,17 @@ $Global:Aristas = @(
     @{ n = 'E_MDR_MEM'; a = 'P_MDR_OUT_MEM'; b = 'P_MEM_WR';  codos = @(, @(866, 612)); tipo = 'dat' }
     @{ n = 'E_IR_DEC';  a = 'P_IR_DEC';   b = 'P_DEC_IN';     codos = @();             tipo = 'dat' }
     @{ n = 'E_DEC_SEC'; a = 'P_DEC_SEC';  b = 'P_SEC_IN';     codos = @();             tipo = 'ctrl' }
-    @{ n = 'E_PC_INC';  a = 'P_PC_R1';    b = 'P_PC_R2';      codos = @(@(436, 250), @(436, 274)); tipo = 'ctrl' }
     @{ n = 'E_FLG_SEC'; a = 'P_FLG_SEC';  b = 'P_SEC_TOP';    codos = @(@(508, 60), @(508, 38), @(262, 38)); tipo = 'ctrl' }
     @{ n = 'E_ALU_FLG'; a = 'P_ALU_FLG';  b = 'P_FLG_IN';     codos = @();             tipo = 'dat' }
-    @{ n = 'E_REN1_ALU'; a = 'P_REN1_OUT'; b = 'P_ALU_A';     codos = @();             tipo = 'dat' }
-    @{ n = 'E_REN2_ALU'; a = 'P_REN2_OUT'; b = 'P_ALU_B';     codos = @();             tipo = 'dat' }
-    @{ n = 'E_UNO_REN2'; a = 'P_UNO';     b = 'P_REN2_R';     codos = @();             tipo = 'dat' }
+    # --- operandos de la ALU: TMP -> selector -> ALU, PC -> selector 1, 1 -> selector 2 ---
+    @{ n = 'E_REN1_MUXA'; a = 'P_REN1_OUT'; b = 'P_MUXA_IN';  codos = @();             tipo = 'dat' }
+    @{ n = 'E_MUXA_ALU';  a = 'P_MUXA_OUT'; b = 'P_ALU_A';    codos = @();             tipo = 'dat' }
+    @{ n = 'E_PC_MUXA';   a = 'P_PC_OPA';   b = 'P_MUXA_L';   codos = @(@(436, 250), @(436, 217)); tipo = 'dat' }
+    @{ n = 'E_REN2_MUXB'; a = 'P_REN2_OUT'; b = 'P_MUXB_IN';  codos = @();             tipo = 'dat' }
+    @{ n = 'E_MUXB_ALU';  a = 'P_MUXB_OUT'; b = 'P_ALU_B';    codos = @();             tipo = 'dat' }
+    @{ n = 'E_UNO_MUXB';  a = 'P_UNO';      b = 'P_MUXB_R';   codos = @();             tipo = 'dat' }
+    # senal Operation del Sequencer a la ALU
+    @{ n = 'E_OP_ALU';    a = 'P_OP_CHIP';  b = 'P_ALU_OPIN'; codos = @();             tipo = 'ctrl' }
     # --- ramales (puerto <-> bus) ---
     @{ n = 'E_S_PC';   a = 'P_PC_BUS';  b = 'J_PC';   codos = @(); tipo = 'dat' }
     @{ n = 'E_S_IR';   a = 'P_IR_BUS';  b = 'J_IR';   codos = @(); tipo = 'dat' }
@@ -213,12 +235,14 @@ $Global:RutasFijas = [ordered]@{
     'MDR>MEM'  = @('P_MDR_OUT_MEM', 'P_MEM_WR')
     'IR>DEC'   = @('P_IR_DEC', 'P_DEC_IN')
     'DEC>SEC'  = @('P_DEC_SEC', 'P_SEC_IN')
-    'PC+1'     = @('P_PC_R1', 'P_PC_R2')
     'FLG>SEC'  = @('P_FLG_SEC', 'P_SEC_TOP')
     'ALU>FLG'  = @('P_ALU_FLG', 'P_FLG_IN')
-    'REN1>ALU' = @('P_REN1_OUT', 'P_ALU_A')
-    'REN2>ALU' = @('P_REN2_OUT', 'P_ALU_B')
-    'UNO>REN2' = @('P_UNO', 'P_REN2_R')
+    # operandos: cada ruta cruza su selector por la entrada elegida
+    'REN1>ALU' = @('P_REN1_OUT', 'P_MUXA_IN', 'P_MUXA_OUT', 'P_ALU_A')
+    'PC>ALU'   = @('P_PC_OPA', 'P_MUXA_L', 'P_MUXA_OUT', 'P_ALU_A')
+    'REN2>ALU' = @('P_REN2_OUT', 'P_MUXB_IN', 'P_MUXB_OUT', 'P_ALU_B')
+    'UNO>ALU'  = @('P_UNO', 'P_MUXB_R', 'P_MUXB_OUT', 'P_ALU_B')
+    'OP>ALU'   = @('P_OP_CHIP', 'P_ALU_OPIN')
 }
 
 # Componentes enganchados al bus de datos: puerto, unión y papel
@@ -253,6 +277,13 @@ function Global:TodasLasRutas {
         }
     }
     return $r
+}
+
+# Pasos por DENTRO de un selector: la ruta cruza el multiplexor sin arista
+# dibujada (el dato viajero pasa por dentro; el selector se ilumina desde VBA)
+$Global:PasosInternos = @('P_MUXA_IN|P_MUXA_OUT', 'P_MUXA_L|P_MUXA_OUT', 'P_MUXB_IN|P_MUXB_OUT', 'P_MUXB_R|P_MUXB_OUT')
+function Global:EsPasoInterno([string]$u, [string]$v) {
+    return ($Global:PasosInternos -contains "$u|$v") -or ($Global:PasosInternos -contains "$v|$u")
 }
 
 # Busca la arista entre dos nodos y el sentido (+1 = a->b, -1 = b->a)

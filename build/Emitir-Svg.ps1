@@ -92,12 +92,12 @@ W ('<rect x="{0}" y="{1}" width="{2}" height="{3}" rx="4" fill="#FFF2CC" stroke=
 W ('<text x="{0}" y="{1}" font-size="9" font-weight="bold" fill="#7F6000">Decodificador</text><text x="{0}" y="{2}" font-size="9.5" fill="#7F6000">Opcode 30h → ADD AX, imm8 · 2 bytes · inmediato</text>' -f ($pd.x + 8), ($pd.y + 15), ($pd.y + 33))
 $lt = $ListaTitulo
 W ('<text x="{0}" y="{1}" font-size="11.5" font-weight="bold" fill="#1F3864">Microprograma: ADD AX, 05h</text>' -f $lt.x, ($lt.y + 14))
-$demo = @('F1  MAR ← PC', 'F2  MDR ← M[MAR]', 'F3  IR ← MDR', 'F4  PC ← PC + 1', 'D1  Decodificar IR', 'D2  MAR ← PC', 'D3  MDR ← M[MAR]', 'D4  IR.op ← MDR', 'D5  PC ← PC + 1', 'E1  REN1 ← AX', 'E2  REN2 ← IR.op', 'E3  ALU: REN1 + REN2 → flags', 'S1  AX ← ALU')
+$demo = @('F1  MAR ← PC', 'F2  MDR ← M[MAR]', 'F3  IR ← MDR', 'F4  ALU INC: Op1 = PC, Op2 = 1', 'F5  PC ← ALU', 'D1  Decodificar IR', 'D2  MAR ← PC', 'D3  MDR ← M[MAR]', 'D4  IR.op ← MDR', 'D5  ALU INC: Op1 = PC, Op2 = 1', 'D6  PC ← ALU', 'E1  TMP1 ← AX', 'E2  TMP2 ← IR.op', 'E3  ALU ADD: Op1 = TMP1, Op2 = TMP2', 'S1  AX ← ALU')
 $lm = $ListaMicro
 for ($i = 0; $i -lt $lm.n; $i++) {
-    $py = $lm.y + $i * $lm.sep; $on = ($i -eq 11)
+    $py = $lm.y + $i * $lm.sep; $on = ($i -eq 13)
     W ('<rect x="{0}" y="{1}" width="{2}" height="{3}" rx="3" fill="#{4}" stroke="#E0E0E0"/>' -f $lm.x, $py, $lm.w, $lm.h, $(if ($on) { $PAL.PASO_ON } else { 'FFFFFF' }))
-    W ('<text x="{0}" y="{1}" font-size="10.5" fill="#{2}">{3}</text>' -f ($lm.x + 8), ($py + 14), $(if ($on) { 'FFFFFF' } else { '000000' }), (Esc $demo[$i]))
+    W ('<text x="{0}" y="{1}" font-size="9" fill="#{2}">{3}</text>' -f ($lm.x + 8), ($py + 10.5), $(if ($on) { 'FFFFFF' } else { '000000' }), (Esc $demo[$i]))
 }
 $pn = $PanelNarracion
 W ('<rect x="{0}" y="{1}" width="{2}" height="{3}" rx="5" fill="#{4}" stroke="#BFBFBF"/>' -f $pn.x, $pn.y, $pn.w, $pn.h, $PAL.PANEL_FILL)
@@ -113,9 +113,9 @@ foreach ($m in $MicroFlechas) {
 # aristas en reposo (ENCIMA de las cajas y paneles)
 $puntas = PuntasReposo
 foreach ($e in $Aristas) {
-    $col = if ($e.tipo -eq 'ctrl') { $PAL.CTRL_OFF } else { $PAL.BUS_OFF }
+    $col = switch ($e.tipo) { 'ctrl' { $PAL.CTRL_OFF } 'dir' { $PAL.BUS_DIR } default { $PAL.BUS_DAT } }
     $mk = if ($e.tipo -eq 'ctrl') { 'mctl' } else { 'moff' }
-    $dash = if ($e.n -eq 'E_FLG_SEC') { ' stroke-dasharray="5,3"' } else { '' }
+    $dash = if ($e.n -eq 'E_FLG_SEC' -or $e.n -eq 'E_OP_ALU') { ' stroke-dasharray="5,3"' } else { '' }
     $ms = if ($puntas[$e.n].ini) { " marker-start=`"url(#$mk)`"" } else { '' }
     $me = if ($puntas[$e.n].fin) { " marker-end=`"url(#$mk)`"" } else { '' }
     W ('<polyline points="{0}" fill="none" stroke="#{1}" stroke-width="3" stroke-linejoin="round"{2}{3}{4}/>' -f (PtsStr (PuntosArista $e 1)), $col, $dash, $ms, $me)
@@ -126,6 +126,7 @@ if ($Ruta) {
     $rutas = TodasLasRutas
     $seq = $rutas[$Ruta]
     for ($k = 0; $k -lt $seq.Count - 1; $k++) {
+        if (EsPasoInterno $seq[$k] $seq[$k + 1]) { continue }     # por dentro del selector
         $ae = AristaEntre $seq[$k] $seq[$k + 1]
         $me = if ($k -eq $seq.Count - 2) { ' marker-end="url(#mon)"' } else { '' }
         W ('<polyline points="{0}" fill="none" stroke="#{1}" stroke-width="3" stroke-linejoin="round"{2}/>' -f (PtsStr (PuntosArista $ae.e $ae.dir)), $PAL.BUS_ON, $me)
