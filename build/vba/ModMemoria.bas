@@ -20,8 +20,8 @@ Option Explicit
 Public Const SEG_DATOS As Long = &H80
 
 ' colores de la matriz
-Private Const C_COD As Long = 16312540       ' DCE8F8 azul: segmento de codigo
-Private Const C_DAT As Long = 15135453       ' DDF2E6 verde menta: segmento de datos
+Private Const C_COD As Long = 16112582       ' C6DBF5 azul: segmento de codigo
+Private Const C_DAT As Long = 13626050       ' C2EACF verde: segmento de datos
 Private Const C_LEER As Long = 10086143      ' 99E6FF -> amarillo claro (BGR de FFE699)
 Private Const C_ESCR As Long = 11389944      ' ADCBF8 -> salmon (BGR de F8CBAD)
 Private Const C_BASE As Long = 16447220      ' F4F6FA gris azulado: sin acceso todavia
@@ -94,7 +94,7 @@ Public Sub MemPintar(ByVal direccion As Long)
 
     ' texto: los ceros en gris, lo ocupado en negro
     If v = 0 And MemTipo(direccion) = "" Then
-        c.Font.Color = RGB(166, 166, 166): c.Font.Bold = False
+        c.Font.Color = RGB(128, 128, 128): c.Font.Bold = False
     Else
         c.Font.Color = RGB(0, 0, 0): c.Font.Bold = (MemTipo(direccion) = "I")
     End If

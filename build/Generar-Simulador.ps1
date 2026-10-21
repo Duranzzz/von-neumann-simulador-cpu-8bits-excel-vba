@@ -257,9 +257,13 @@ try {
 
     Ocultar-AvisoTexto $ws 'B6:B45'
     Ocultar-AvisoTexto $ws 'D6:D45'
+    # Los nombres de rango se crean OCULTOS (3er argumento = $false): con el
+    # zoom por debajo del 40 % Excel dibuja en azul el nombre de cada rango
+    # visible encima de sus celdas. Ocultos siguen funcionando igual en VBA,
+    # formulas y validaciones.
     foreach ($par in @(@('EDITOR_DIR', 'B6:B45'), @('EDITOR_COD', 'C6:C45'), @('EDITOR_HEX', 'D6:D45'),
             @('EDITOR_TODO', 'B6:D45'), @('EJEMPLO_SEL', 'C4'), @('ESTADO', 'B46'))) {
-        [void]$wb.Names.Add($par[0], "='Simulador'!" + ($ws.Range($par[1]).Address()))
+        [void]$wb.Names.Add($par[0], "='Simulador'!" + ($ws.Range($par[1]).Address()), $false)
     }
 
     # =============================================================
@@ -281,16 +285,16 @@ try {
     $g = $ws.Range('I5:X20')
     $g.Font.Name = 'Consolas'; $g.Font.Size = 9.5; $g.HorizontalAlignment = -4108
     Ocultar-AvisoTexto $ws 'I5:X20'
-    [void]$wb.Names.Add('MEM_GRID', "='Simulador'!" + $g.Address())
+    [void]$wb.Names.Add('MEM_GRID', "='Simulador'!" + $g.Address(), $false)
 
     # leyenda
-    $ley = @(@('I21', 'DCE8F8', 'J21', 'Código 00h–7Fh'), @('N21', 'DDF2E6', 'O21', 'Datos 80h–FFh'),
+    $ley = @(@('I21', 'C6DBF5', 'J21', 'Código 00h–7Fh'), @('N21', 'C2EACF', 'O21', 'Datos 80h–FFh'),
         @('S21', 'FFE699', 'T21', 'leída'), @('V21', 'F8CBAD', 'W21', 'escrita'))
     foreach ($l in $ley) {
         $ws.Range($l[0]).Interior.Color = (Hex2Rgb $l[1]); $ws.Range($l[0]).Borders.LineStyle = 1
         $ws.Range($l[2]).Value2 = $l[3]; $ws.Range($l[2]).Font.Size = 8.5
     }
-    foreach ($sg in @(@('Y5:Y12', 'SEGMENTO DE CÓDIGO', 'DCE8F8', '2C4A7A'), @('Y13:Y20', 'SEGMENTO DE DATOS', 'DDF2E6', '2D6A4A'))) {
+    foreach ($sg in @(@('Y5:Y12', 'SEGMENTO DE CÓDIGO', 'C6DBF5', '2C4A7A'), @('Y13:Y20', 'SEGMENTO DE DATOS', 'C2EACF', '2D6A4A'))) {
         $rs = $ws.Range($sg[0]); $rs.Merge(); $rs.Value2 = $sg[1]; $rs.Orientation = 90
         $rs.HorizontalAlignment = -4108; $rs.VerticalAlignment = -4108; $rs.WrapText = $false
         $rs.Font.Bold = $true; $rs.Font.Size = 7.5; $rs.Font.Color = (Hex2Rgb $sg[3]); $rs.Interior.Color = (Hex2Rgb $sg[2])
@@ -308,7 +312,7 @@ try {
         $e = $ws.Range("H$($fi[0]):K$($fi[0])"); $e.Merge(); $e.Value2 = $fi[1]; $e.Font.Bold = $true
         $v = $ws.Range("L$($fi[0]):X$($fi[0])"); $v.Merge(); $v.Font.Name = 'Consolas'; $v.Font.Size = 9.5
         $v.Interior.Color = (Hex2Rgb 'FAFAFA'); $v.Borders.LineStyle = 1; $v.Borders.Color = (Hex2Rgb 'D9D9D9')
-        [void]$wb.Names.Add($fi[2], "='Simulador'!" + $ws.Range("L$($fi[0])").Address())
+        [void]$wb.Names.Add($fi[2], "='Simulador'!" + $ws.Range("L$($fi[0])").Address(), $false)
     }
 
     # panel del log (fórmulas sobre la hoja Log: lo más reciente arriba)
@@ -390,14 +394,14 @@ try {
     for ($i = 1; $i -le $lm.n; $i++) {
         $py = $lm.y + ($i - 1) * $lm.sep
         $sh = Nueva-Caja $ws ('MICROP_' + $i.ToString('00')) (PX $lm.x) (PY $py) (PL $lm.w) (PL $lm.h) 'FFFFFF' 'E0E0E0' 0.5 5
-        Set-Texto $sh '' (9.5 * $FS) $false '000000' 1 $false 3 'Consolas'
+        Set-Texto $sh '' (9 * $FS) $false '000000' 1 $false 3 'Consolas'
         $sh.Visible = 0
     }
     $pn = $PanelNarracion
     [void](Nueva-Caja $ws $pn.n (PX $pn.x) (PY $pn.y) (PL $pn.w) (PL $pn.h) $PAL.PANEL_FILL 'BFBFBF' 0.75 5)
     [void](Nueva-Etiqueta $ws 'NARRA_TIT' (PX ($pn.x + 8)) (PY ($pn.y + 3)) (PL 200) 12 'Qué está pasando' (9 * $FS) $true '1F3864' 1)
     [void](Nueva-Etiqueta $ws 'NARRA_TXT' (PX ($pn.x + 8)) (PY ($pn.y + 18)) (PL ($pn.w - 16)) (PL 40) '' (11 * $FS) $false '262626' 1 $true 1)
-    [void](Nueva-Etiqueta $ws 'LBL_LEYENDA_DIAG' (PX ($pn.x + $pn.w - 470)) (PY ($pn.y + 3)) (PL 462) 12 'Naranja: camino activo  ·  Ámbar: registro que acaba de cambiar  ·  Azul marino: valor actual' (7.5 * $FS) $false '6B7280' 3)
+    [void](Nueva-Etiqueta $ws 'LBL_LEYENDA_DIAG' (PX ($pn.x + $pn.w - 730)) (PY ($pn.y + 3)) (PL 722) 12 'Buses: azul direcciones · verde datos · morado control  ·  Naranja: camino activo  ·  Ámbar: registro que acaba de cambiar  ·  Azul marino: valor actual' (7.5 * $FS) $false '6B7280' 3)
 
     # --- primitivas de memoria: Read(address) y Write(address, value) ---
     $pr = @{ x = 385; y = 612; w = 176; h = 118 }
@@ -462,6 +466,26 @@ try {
     $chipAlu = Nueva-Caja $ws 'VAL_COP' (PX $acx) (PY ($a.y + 26)) (PL $a.chipW) (PL $a.chipH) $PAL.VAL_FILL $PAL.VAL_LINE 0.75
     Set-Texto $chipAlu '' (11 * $FS) $true 'FFFFFF' 2
 
+    # --- selectores de operando (multiplexores): la base recibe las entradas ---
+    foreach ($m in $Muxes) {
+        $ff = $ws.Shapes.BuildFreeform(0, (PX ($m.cx - $m.mediaAbajo)), (PY $m.y1))
+        $ff.AddNodes(0, 0, (PX ($m.cx + $m.mediaAbajo)), (PY $m.y1))
+        $ff.AddNodes(0, 0, (PX ($m.cx + $m.mediaArriba)), (PY $m.y0))
+        $ff.AddNodes(0, 0, (PX ($m.cx - $m.mediaArriba)), (PY $m.y0))
+        $ff.AddNodes(0, 0, (PX ($m.cx - $m.mediaAbajo)), (PY $m.y1))
+        $mx = $ff.ConvertToShape()
+        $mx.Name = 'CAJA_' + $m.n
+        $mx.Fill.ForeColor.RGB = (Hex2Rgb 'FFFFFF'); $mx.Line.ForeColor.RGB = (Hex2Rgb '000000'); $mx.Line.Weight = 1
+        # el texto va en una etiqueta encima: Excel no centra bien el texto de una forma libre
+        $tx = Nueva-Etiqueta $ws ('TXT_' + $m.n) (PX ($m.cx - $m.mediaAbajo)) (PY ($m.y0 + 1)) (PL (2 * $m.mediaAbajo)) (PL ($m.y1 - $m.y0 - 2)) $m.t (7.5 * $FS) $true '404040' 2 $false 3
+        $tx.TextFrame2.TextRange.Font.Name = 'Consolas'
+    }
+    # --- senal Operation del Sequencer a la ALU ---
+    $co = $ChipOperacion
+    [void](Nueva-Etiqueta $ws 'ETQ_ALUOP' (PX $co.etx) (PY $co.ety) (PL 60) (PL 14) $co.etiqueta (8 * $FS) $false '000000' 1)
+    $chipOp = Nueva-Caja $ws $co.n (PX $co.x) (PY $co.y) (PL $co.w) (PL $co.h) 'D9D9D9' 'A6A6A6' 0.75
+    Set-Texto $chipOp '–' (8.5 * $FS) $true 'FFFFFF' 2 $false 3 'Consolas'
+
     # --- etiquetas y abanico de micro-órdenes ---
     foreach ($e in $Etiquetas) {
         [void](Nueva-Etiqueta $ws $e.n (PX $e.x) (PY $e.y) (PL $e.w) (PL $e.h) $e.t ($e.size * $FS) $e.bold $e.color 1 $true 1)
@@ -480,7 +504,8 @@ try {
     $fa = 2
     foreach ($e in $Aristas) {
         $sh = Nueva-Polilinea $ws $e.n (PuntosArista $e 1)
-        $colorHex = if ($e.tipo -eq 'ctrl') { $PAL.CTRL_OFF } else { $PAL.BUS_OFF }
+        # en reposo, cada bus con el color de su tipo: direcciones, datos o control
+        $colorHex = switch ($e.tipo) { 'ctrl' { $PAL.CTRL_OFF } 'dir' { $PAL.BUS_DIR } default { $PAL.BUS_DAT } }
         $sh.Line.ForeColor.RGB = (Hex2Rgb $colorHex)
         $sh.Line.Weight = 3
         $sh.Line.BeginArrowheadLength = 2; $sh.Line.BeginArrowheadWidth = 2
@@ -488,7 +513,7 @@ try {
         $sh.Line.BeginArrowheadStyle = $(if ($puntas[$e.n].ini) { 3 } else { 1 })
         $sh.Line.EndArrowheadStyle = $(if ($puntas[$e.n].fin) { 3 } else { 1 })
         $disc = 0
-        if ($e.n -eq 'E_FLG_SEC') { $sh.Line.DashStyle = 4; $disc = 1 }      # msoLineDash
+        if ($e.n -eq 'E_FLG_SEC' -or $e.n -eq 'E_OP_ALU') { $sh.Line.DashStyle = 4; $disc = 1 }      # msoLineDash
         Set-Valor $hojaA.Cells($fa, 1) $e.n
         Set-Valor $hojaA.Cells($fa, 2) ([int]$puntas[$e.n].ini)
         Set-Valor $hojaA.Cells($fa, 3) ([int]$puntas[$e.n].fin)
@@ -513,6 +538,8 @@ try {
         $seq = $rutas[$id]
         $partes = @(); $pts = @()
         for ($k = 0; $k -lt $seq.Count - 1; $k++) {
+            # por dentro de un selector no hay arista: solo el punto de salida
+            if (EsPasoInterno $seq[$k] $seq[$k + 1]) { $pts += , $Nodos[$seq[$k + 1]]; continue }
             $ae = AristaEntre $seq[$k] $seq[$k + 1]
             $partes += ('{0}:{1}' -f $ae.e.n, $ae.dir)
             $pp = PuntosArista $ae.e $ae.dir
@@ -565,7 +592,7 @@ try {
             $fe++
         }
     }
-    [void]$wb.Names.Add('EJEMPLOS_LISTA', "='_Ejemplos'!`$D`$2:`$D`$" + ($fl2 - 1))
+    [void]$wb.Names.Add('EJEMPLOS_LISTA', "='_Ejemplos'!`$D`$2:`$D`$" + ($fl2 - 1), $false)
     $val = $ws.Range('C4').Validation
     $val.Delete()
     $val.Add(3, 1, 1, '=EJEMPLOS_LISTA')
@@ -610,13 +637,14 @@ try {
         @('RIM = MDR (Memory Data Register): dato recién leído de la RAM o por escribir en ella.', 10, $false, @('RIM = MDR (Memory Data Register)')),
         @('Acumulador = AX (Accumulator), y BX: registros de propósito general de 8 bits.', 10, $false, @('Acumulador = AX (Accumulator), y BX')),
         @('REN1 y REN2 = TMP1 y TMP2: registros temporales de entrada de la ALU.', 10, $false, @('REN1 y REN2 = TMP1 y TMP2')),
+        @('Operand 1, Operand 2 y Operation: las tres señales del Sequencer a la ALU. Los selectores eligen los operandos (TMP1 o PC; TMP2 o la constante 1) y Operation, la operación (ADD, SUB, INC, DEC, AND, OR, XOR, NOT).', 10, $false, @('Operand 1, Operand 2 y Operation')),
         @('R. Estado = Flags (Status Register): ZF, CF, SF (exigidos por el parcial) y OF (de las diapositivas).', 10, $false, @('R. Estado = Flags (Status Register)')),
         @('Decodificador = Decoder y Secuenciador = Sequencer: forman la Control Unit; interpretan el opcode y emiten las control signals.', 10, $false, @('Decodificador = Decoder y Secuenciador = Sequencer')),
         @('Internal data bus: conecta PC, IR, AX, BX, MDR, ALU y TMP1/TMP2 (como en los diagramas del 8085/8086).', 10, $false, @('Internal data bus')),
         @('', 10, $false),
         @('2. Ciclo de instrucción (una micro-operación por ciclo de reloj)', 13, $true),
-        @('FETCH:   F1 MAR ← PC   ·   F2 MDR ← M[MAR]   ·   F3 IR ← MDR   ·   F4 PC ← PC + 1', 10, $false, @('FETCH')),
-        @('DECODE:  D1 el Decoder interpreta el opcode. Si la instrucción ocupa 2 bytes prepara el operando: D2 MAR ← PC · D3 MDR ← M[MAR] · D4 IR.op ← MDR · D5 PC ← PC + 1', 10, $false, @('DECODE')),
+        @('FETCH:   F1 MAR ← PC   ·   F2 MDR ← M[MAR]   ·   F3 IR ← MDR   ·   F4 ALU: INC con Operand 1 = PC y Operand 2 = 1 (sin flags)   ·   F5 PC ← ALU', 10, $false, @('FETCH')),
+        @('DECODE:  D1 el Decoder interpreta el opcode. Si la instrucción ocupa 2 bytes prepara el operando: D2 MAR ← PC · D3 MDR ← M[MAR] · D4 IR.op ← MDR · D5–D6 PC + 1 en la ALU', 10, $false, @('DECODE')),
         @('EXECUTE: la ALU opera y actualiza los flags, se accede a memoria (LOAD/STORE) o se evalúa el salto.', 10, $false, @('EXECUTE')),
         @('STORE:   write-back: el resultado va al registro destino (AX/BX) o a la memoria (M[MAR] ← MDR).', 10, $false, @('STORE')),
         @('', 10, $false),
@@ -667,7 +695,7 @@ try {
         }
     }
     $filaIsa = $lineas.Count + 2
-    [void]$wb.Names.Add('ISA_INICIO', "='Teoria'!" + $te.Cells($filaIsa, 1).Address())
+    [void]$wb.Names.Add('ISA_INICIO', "='Teoria'!" + $te.Cells($filaIsa, 1).Address(), $false)
     $te.Columns(1).ColumnWidth = 12; $te.Columns(2).ColumnWidth = 18; $te.Columns(3).ColumnWidth = 7
     $te.Columns(4).ColumnWidth = 26; $te.Columns(5).ColumnWidth = 16; $te.Columns(6).ColumnWidth = 18
 

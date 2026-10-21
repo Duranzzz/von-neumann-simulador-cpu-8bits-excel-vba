@@ -6,7 +6,7 @@
 #     .\Captura.ps1 -Pasos 0            estado inicial
 #     .\Captura.ps1 -Pasos 23           tras 23 micro-operaciones
 #     .\Captura.ps1 -Ejemplo '3. Mayor de dos números (CMP + JC)' -Pasos 40
-#     .\Captura.ps1 -Pasos 408 -Hoja Log -Area 'A1:Q40'   hoja Log tras el programa
+#     .\Captura.ps1 -Pasos 470 -Hoja Log -Area 'A1:Q40'   hoja Log tras el programa
 #  El libro NO se guarda.
 # =====================================================================
 param(
