@@ -73,8 +73,14 @@ matriz 16 × 16.
    - la **línea amarilla del editor** es la instrucción en ejecución;
    - el **indicador de fases** y la lista **Microprogram** marcan la
      micro-operación actual;
-   - el **bus activo** se ilumina en naranja por encima de los demás y un
-     rótulo ámbar lleva el valor de un registro a otro;
+   - los buses tienen el color de su tipo (**azul** direcciones, **verde**
+     datos, **morado** control); el **bus activo** se ilumina en naranja por
+     encima de los demás y un rótulo ámbar lleva el valor de un registro a
+     otro;
+   - cuando trabaja la ALU se ven las tres señales que le manda el
+     Sequencer: los selectores **Op 1** y **Op 2** muestran qué operandos
+     entran (TMP1 o PC; TMP2 o la constante 1) y el chip **Operation**, qué
+     operación hace (`ADD`, `SUB`, `INC`…);
    - en la **matriz de memoria**, el marco azul es el PC, el amarillo la
      última celda leída y el salmón la última escrita;
    - el panel **Primitivas de memoria** muestra la última llamada
@@ -86,6 +92,10 @@ matriz 16 × 16.
 8. **Editar memoria en vivo**: escribe un byte en una celda de la matriz
    (`3F`, `#63` en decimal o `00111111b`). Sirve para cambiar un dato o una
    instrucción sin reensamblar.
+9. **Cerrar**: el libro no pregunta si guardar y siempre abre en el estado
+   inicial (registros a cero, log vacío y el programa del editor ensamblado).
+   Para conservar un programa propio, guárdalo con **Ctrl+S** antes de
+   cerrar.
 
 ---
 
@@ -99,8 +109,11 @@ flowchart LR
         PC["PC"]
     end
     subgraph UAL["Arithmetic Logic Unit"]
-        REN1["TMP1"] --> ALU{{"ALU"}}
-        REN2["TMP2"] --> ALU
+        REN1["TMP1"] --> OP1[/"Operand 1"\]
+        REN2["TMP2"] --> OP2[/"Operand 2"\]
+        UNO["1"] --> OP2
+        OP1 --> ALU{{"ALU"}}
+        OP2 --> ALU
         ALU --> FLG["Flags: ZF CF SF OF"]
         AX["AX · Accumulator"]
         BX["BX"]
@@ -121,6 +134,8 @@ flowchart LR
     ALU --> BUS
     BUS --> REN1
     BUS --> REN2
+    PC --> OP1
+    SEC -. "Operation" .-> ALU
     FLG -. "jump condition" .-> SEC
 ```
 
@@ -133,6 +148,8 @@ flowchart LR
 | Acumulador | **AX** (Accumulator) | Registro de propósito general (8 bits). |
 | — | **BX** | Registro de propósito general (8 bits). |
 | REN1, REN2 | **TMP1, TMP2** | Registros temporales de entrada de la ALU. |
+| C.OP. | **ALU** + **Operation** | El circuito que opera; el Sequencer le dice qué hacer (`ADD`, `SUB`, `INC`, `DEC`, `AND`, `OR`, `XOR`, `NOT`). |
+| — | **Op 1, Op 2** | Selectores de operando: Op 1 elige TMP1 o el PC; Op 2, TMP2 o la constante 1. |
 | R. Estado | **Flags** (Status Register) | `ZF`, `CF`, `SF` y `OF`, actualizados por la ALU. |
 | Decodificador, Secuenciador | **Decoder, Sequencer** | Forman la Control Unit: interpretan el opcode y emiten las control signals. |
 
@@ -158,13 +175,23 @@ agrupadas en las cuatro fases del parcial. La Control Unit escribe el
 
 | Fase | Micro-operaciones |
 |---|---|
-| **FETCH** | `F1 MAR ← PC` · `F2 MDR ← M[MAR]` · `F3 IR ← MDR` · `F4 PC ← PC + 1` |
-| **DECODE** | `D1` el Decoder interpreta el opcode, identifica el modo y avisa al Sequencer. Si la instrucción ocupa 2 bytes, prepara el operando: `D2 MAR ← PC` · `D3 MDR ← M[MAR]` · `D4 IR.op ← MDR` · `D5 PC ← PC + 1` |
-| **EXECUTE** | La ALU opera y actualiza los flags (`TMP1 ← reg`, `TMP2 ← operando`, `ALU`), se accede a memoria (`MAR ← IR.op`, `MDR ← M[MAR]`) o se evalúa el salto (`Sequencer consulta ZF`, `PC ← IR.op`). |
+| **FETCH** | `F1 MAR ← PC` · `F2 MDR ← M[MAR]` · `F3 IR ← MDR` · el PC se incrementa **en la ALU**: `F4 ALU INC` con Operand 1 = PC y Operand 2 = 1 (sin flags) · `F5 PC ← ALU` |
+| **DECODE** | `D1` el Decoder interpreta el opcode, identifica el modo y avisa al Sequencer. Si la instrucción ocupa 2 bytes, prepara el operando: `D2 MAR ← PC` · `D3 MDR ← M[MAR]` · `D4 IR.op ← MDR` · `D5`–`D6` PC + 1 en la ALU |
+| **EXECUTE** | La ALU opera y actualiza los flags (`TMP1 ← reg`, `TMP2 ← operando`, `ALU` con su Operation; `INC` y `DEC` toman el 1 por el selector Op 2), se accede a memoria (`MAR ← IR.op`, `MDR ← M[MAR]`) o se evalúa el salto (`Sequencer consulta ZF`, `PC ← IR.op`). |
 | **STORE** | Write-back: `reg ← ALU`, `reg ← MDR` o `M[MAR] ← MDR`. |
 
-Ejemplo, `ADD AX, 05h` (2 bytes): F1–F4, D1–D5, `E1 TMP1 ← AX`,
-`E2 TMP2 ← IR.op`, `E3 ALU: TMP1 + TMP2, flags`, `S1 AX ← ALU`: 13 ciclos.
+Ejemplo, `ADD AX, 05h` (2 bytes): F1–F5, D1–D6, `E1 TMP1 ← AX`,
+`E2 TMP2 ← IR.op`, `E3 ALU ADD` (Op 1 = TMP1, Op 2 = TMP2), `S1 AX ← ALU`:
+15 ciclos.
+
+Como en la lámina de clase («el CP se autoincrementa en 1 utilizando la
+UAL»), no hay un incrementador aparte. El Sequencer maneja la ALU con tres
+señales: **Operand 1** (el selector elige TMP1 o el PC), **Operand 2** (TMP2
+o la constante 1) y **Operation** (la operación). Para el PC + 1 pone
+Operand 1 = PC, Operand 2 = 1 y Operation = `INC`, y en el ciclo siguiente
+el resultado vuelve al PC. En esa operación el Sequencer **no habilita la
+carga del registro de estado**: si el incremento cambiara ZF, un `CMP`
+seguido de `JZ` perdería su resultado al buscar el `JZ`.
 
 ---
 
@@ -316,44 +343,44 @@ programa en el simulador):
 <!-- TRAZA:INICIO -->
 | # | Dir | Instrucción | Ciclos | PC | AX | BX | ZF | CF | SF | OF | Efecto |
 |---:|:---:|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
-| 1 | `00h` | `MOV AX, 00h` | 11 | 02h | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 2 | `02h` | `STORE [82h], AX` | 12 | 04h | 0 | 0 | 0 | 0 | 0 | 0 | M[82h] = 00h |
-| 3 | `04h` | `LOAD BX, [81h]` | 12 | 06h | 0 | 3 | 0 | 0 | 0 | 0 | BX = M[81h] |
-| 4 | `06h` | `CMP BX, 00h` | 13 | 08h | 0 | 3 | 0 | 0 | 0 | 0 | solo flags |
-| 5 | `08h` | `JZ 16h` | 12 | 0Ah | 0 | 3 | 0 | 0 | 0 | 0 | no salta |
+| 1 | `00h` | `MOV AX, 00h` | 13 | 02h | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 2 | `02h` | `STORE [82h], AX` | 14 | 04h | 0 | 0 | 0 | 0 | 0 | 0 | M[82h] = 00h |
+| 3 | `04h` | `LOAD BX, [81h]` | 14 | 06h | 0 | 3 | 0 | 0 | 0 | 0 | BX = M[81h] |
+| 4 | `06h` | `CMP BX, 00h` | 15 | 08h | 0 | 3 | 0 | 0 | 0 | 0 | solo flags |
+| 5 | `08h` | `JZ 16h` | 14 | 0Ah | 0 | 3 | 0 | 0 | 0 | 0 | no salta |
 | 6 | `0Ah` | `DEC BX` | 9 | 0Bh | 0 | 2 | 0 | 0 | 0 | 0 | - |
-| 7 | `0Bh` | `STORE [81h], BX` | 12 | 0Dh | 0 | 2 | 0 | 0 | 0 | 0 | M[81h] = 02h |
-| 8 | `0Dh` | `LOAD AX, [82h]` | 12 | 0Fh | 0 | 2 | 0 | 0 | 0 | 0 | AX = M[82h] |
-| 9 | `0Fh` | `LOAD BX, [80h]` | 12 | 11h | 0 | 5 | 0 | 0 | 0 | 0 | BX = M[80h] |
-| 10 | `11h` | `ADD AX, BX` | 9 | 12h | 5 | 5 | 0 | 0 | 0 | 0 | - |
-| 11 | `12h` | `STORE [82h], AX` | 12 | 14h | 5 | 5 | 0 | 0 | 0 | 0 | M[82h] = 05h |
-| 12 | `14h` | `JMP 04h` | 11 | 04h | 5 | 5 | 0 | 0 | 0 | 0 | salta a 04h |
-| 13 | `04h` | `LOAD BX, [81h]` | 12 | 06h | 5 | 2 | 0 | 0 | 0 | 0 | BX = M[81h] |
-| 14 | `06h` | `CMP BX, 00h` | 13 | 08h | 5 | 2 | 0 | 0 | 0 | 0 | solo flags |
-| 15 | `08h` | `JZ 16h` | 12 | 0Ah | 5 | 2 | 0 | 0 | 0 | 0 | no salta |
+| 7 | `0Bh` | `STORE [81h], BX` | 14 | 0Dh | 0 | 2 | 0 | 0 | 0 | 0 | M[81h] = 02h |
+| 8 | `0Dh` | `LOAD AX, [82h]` | 14 | 0Fh | 0 | 2 | 0 | 0 | 0 | 0 | AX = M[82h] |
+| 9 | `0Fh` | `LOAD BX, [80h]` | 14 | 11h | 0 | 5 | 0 | 0 | 0 | 0 | BX = M[80h] |
+| 10 | `11h` | `ADD AX, BX` | 10 | 12h | 5 | 5 | 0 | 0 | 0 | 0 | - |
+| 11 | `12h` | `STORE [82h], AX` | 14 | 14h | 5 | 5 | 0 | 0 | 0 | 0 | M[82h] = 05h |
+| 12 | `14h` | `JMP 04h` | 13 | 04h | 5 | 5 | 0 | 0 | 0 | 0 | salta a 04h |
+| 13 | `04h` | `LOAD BX, [81h]` | 14 | 06h | 5 | 2 | 0 | 0 | 0 | 0 | BX = M[81h] |
+| 14 | `06h` | `CMP BX, 00h` | 15 | 08h | 5 | 2 | 0 | 0 | 0 | 0 | solo flags |
+| 15 | `08h` | `JZ 16h` | 14 | 0Ah | 5 | 2 | 0 | 0 | 0 | 0 | no salta |
 | 16 | `0Ah` | `DEC BX` | 9 | 0Bh | 5 | 1 | 0 | 0 | 0 | 0 | - |
-| 17 | `0Bh` | `STORE [81h], BX` | 12 | 0Dh | 5 | 1 | 0 | 0 | 0 | 0 | M[81h] = 01h |
-| 18 | `0Dh` | `LOAD AX, [82h]` | 12 | 0Fh | 5 | 1 | 0 | 0 | 0 | 0 | AX = M[82h] |
-| 19 | `0Fh` | `LOAD BX, [80h]` | 12 | 11h | 5 | 5 | 0 | 0 | 0 | 0 | BX = M[80h] |
-| 20 | `11h` | `ADD AX, BX` | 9 | 12h | 10 | 5 | 0 | 0 | 0 | 0 | - |
-| 21 | `12h` | `STORE [82h], AX` | 12 | 14h | 10 | 5 | 0 | 0 | 0 | 0 | M[82h] = 0Ah |
-| 22 | `14h` | `JMP 04h` | 11 | 04h | 10 | 5 | 0 | 0 | 0 | 0 | salta a 04h |
-| 23 | `04h` | `LOAD BX, [81h]` | 12 | 06h | 10 | 1 | 0 | 0 | 0 | 0 | BX = M[81h] |
-| 24 | `06h` | `CMP BX, 00h` | 13 | 08h | 10 | 1 | 0 | 0 | 0 | 0 | solo flags |
-| 25 | `08h` | `JZ 16h` | 12 | 0Ah | 10 | 1 | 0 | 0 | 0 | 0 | no salta |
+| 17 | `0Bh` | `STORE [81h], BX` | 14 | 0Dh | 5 | 1 | 0 | 0 | 0 | 0 | M[81h] = 01h |
+| 18 | `0Dh` | `LOAD AX, [82h]` | 14 | 0Fh | 5 | 1 | 0 | 0 | 0 | 0 | AX = M[82h] |
+| 19 | `0Fh` | `LOAD BX, [80h]` | 14 | 11h | 5 | 5 | 0 | 0 | 0 | 0 | BX = M[80h] |
+| 20 | `11h` | `ADD AX, BX` | 10 | 12h | 10 | 5 | 0 | 0 | 0 | 0 | - |
+| 21 | `12h` | `STORE [82h], AX` | 14 | 14h | 10 | 5 | 0 | 0 | 0 | 0 | M[82h] = 0Ah |
+| 22 | `14h` | `JMP 04h` | 13 | 04h | 10 | 5 | 0 | 0 | 0 | 0 | salta a 04h |
+| 23 | `04h` | `LOAD BX, [81h]` | 14 | 06h | 10 | 1 | 0 | 0 | 0 | 0 | BX = M[81h] |
+| 24 | `06h` | `CMP BX, 00h` | 15 | 08h | 10 | 1 | 0 | 0 | 0 | 0 | solo flags |
+| 25 | `08h` | `JZ 16h` | 14 | 0Ah | 10 | 1 | 0 | 0 | 0 | 0 | no salta |
 | 26 | `0Ah` | `DEC BX` | 9 | 0Bh | 10 | 0 | 1 | 0 | 0 | 0 | - |
-| 27 | `0Bh` | `STORE [81h], BX` | 12 | 0Dh | 10 | 0 | 1 | 0 | 0 | 0 | M[81h] = 00h |
-| 28 | `0Dh` | `LOAD AX, [82h]` | 12 | 0Fh | 10 | 0 | 1 | 0 | 0 | 0 | AX = M[82h] |
-| 29 | `0Fh` | `LOAD BX, [80h]` | 12 | 11h | 10 | 5 | 1 | 0 | 0 | 0 | BX = M[80h] |
-| 30 | `11h` | `ADD AX, BX` | 9 | 12h | 15 | 5 | 0 | 0 | 0 | 0 | - |
-| 31 | `12h` | `STORE [82h], AX` | 12 | 14h | 15 | 5 | 0 | 0 | 0 | 0 | M[82h] = 0Fh |
-| 32 | `14h` | `JMP 04h` | 11 | 04h | 15 | 5 | 0 | 0 | 0 | 0 | salta a 04h |
-| 33 | `04h` | `LOAD BX, [81h]` | 12 | 06h | 15 | 0 | 0 | 0 | 0 | 0 | BX = M[81h] |
-| 34 | `06h` | `CMP BX, 00h` | 13 | 08h | 15 | 0 | 1 | 0 | 0 | 0 | solo flags |
-| 35 | `08h` | `JZ 16h` | 12 | 16h | 15 | 0 | 1 | 0 | 0 | 0 | ZF=1: salta a 16h |
-| 36 | `16h` | `HLT` | 6 | 17h | 15 | 0 | 1 | 0 | 0 | 0 | fin |
+| 27 | `0Bh` | `STORE [81h], BX` | 14 | 0Dh | 10 | 0 | 1 | 0 | 0 | 0 | M[81h] = 00h |
+| 28 | `0Dh` | `LOAD AX, [82h]` | 14 | 0Fh | 10 | 0 | 1 | 0 | 0 | 0 | AX = M[82h] |
+| 29 | `0Fh` | `LOAD BX, [80h]` | 14 | 11h | 10 | 5 | 1 | 0 | 0 | 0 | BX = M[80h] |
+| 30 | `11h` | `ADD AX, BX` | 10 | 12h | 15 | 5 | 0 | 0 | 0 | 0 | - |
+| 31 | `12h` | `STORE [82h], AX` | 14 | 14h | 15 | 5 | 0 | 0 | 0 | 0 | M[82h] = 0Fh |
+| 32 | `14h` | `JMP 04h` | 13 | 04h | 15 | 5 | 0 | 0 | 0 | 0 | salta a 04h |
+| 33 | `04h` | `LOAD BX, [81h]` | 14 | 06h | 15 | 0 | 0 | 0 | 0 | 0 | BX = M[81h] |
+| 34 | `06h` | `CMP BX, 00h` | 15 | 08h | 15 | 0 | 1 | 0 | 0 | 0 | solo flags |
+| 35 | `08h` | `JZ 16h` | 14 | 16h | 15 | 0 | 1 | 0 | 0 | 0 | ZF=1: salta a 16h |
+| 36 | `16h` | `HLT` | 7 | 17h | 15 | 0 | 1 | 0 | 0 | 0 | fin |
 
-Total: 36 instrucciones, 408 ciclos de reloj.
+Total: 36 instrucciones, 470 ciclos de reloj.
 <!-- TRAZA:FIN -->
 
 Otros ejemplos incluidos: `c = a + b` (el de la diapositiva *Conexión con
@@ -398,7 +425,8 @@ build/
     ├── ModAnimacion.bas     Buses, dato viajero, paneles y velocidad
     ├── ModInterfaz.bas      Botones y API de pruebas
     ├── ModUtil.bas          Formatos, tiempos y textos
-    └── HojaSimulador.cls.txt  Eventos de la hoja (edición e inspector)
+    ├── HojaSimulador.cls.txt  Eventos de la hoja (edición e inspector)
+    └── ThisWorkbook.cls.txt   Eventos del libro (estado inicial al abrir, cerrar sin guardar)
 ```
 
 Cada módulo tiene una responsabilidad: el Parcial 2 (bus del sistema, E/S,
@@ -448,9 +476,13 @@ powershell -ExecutionPolicy Bypass -File .\Actualizar-Word.ps1 -Pdf
 - **Bus interno de datos.** Con dos registros de propósito general, la ALU y
   el MDR, los buses punto a punto se volvían una maraña; el bus compartido es
   además el modelo de los diagramas del 8085/8086 de las diapositivas.
-- **El PC se incrementa con su propio incrementador**, no con la ALU como en
-  la lámina: en esta CPU el acumulador es `AX`, un registro visible para el
-  programador, y pasar `PC + 1` por él lo destruiría.
+- **El PC se incrementa en la ALU**, como en la lámina, en dos ciclos: la
+  ALU hace `INC` con Operand 1 = PC y Operand 2 = 1, y luego el resultado
+  vuelve al PC desde la salida de la ALU (no desde `AX`, que es un registro
+  del programador y se perdería). La operación no toca los flags: si no, un
+  salto condicional leería el flag del incremento y no el de la instrucción
+  anterior. El programa demostrativo tarda 470 ciclos (408 con un
+  incrementador propio).
 - **El operando se busca en DECODE** («preparar los operandos»), como los
   ciclos de lectura de operando del 8085 tras el ciclo de búsqueda del opcode.
 - **`HLT = 00h`**: memoria vacía detiene la CPU.

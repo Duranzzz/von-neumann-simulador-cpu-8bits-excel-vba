@@ -15,6 +15,12 @@ Guía práctica del archivo `SimuladorCPU8bits.xlsm`: qué hay en la pantalla,
    pulsa antes **Habilitar edición**.
 4. Trabaja siempre en la hoja **Simulador**. Las otras dos (`Log` y
    `Teoria`) son de consulta.
+5. Al abrirlo, la CPU está siempre en su **estado inicial**: registros a
+   cero, log vacío y el programa del editor ya cargado en memoria. Al
+   cerrarlo **no pregunta si guardar**: lo que pasó durante la ejecución no
+   se guarda. Si escribiste un programa propio y quieres conservarlo, pulsa
+   **Ctrl+S** antes de cerrar; al volver a abrir, el programa seguirá en el
+   editor.
 
 > Si los botones no hacen nada, o Excel muestra una barra roja *Riesgo de
 > seguridad* (pasa con los archivos descargados de GitHub): cierra el libro,
@@ -200,8 +206,15 @@ programas largos conviene desmarcarlo.
   del ciclo está. El color coincide con el de las diapositivas de clase.
 - **Microprogram**: la lista de micro-operaciones de la instrucción actual;
   la naranja es la que acaba de ejecutarse, las grises ya pasaron.
+- **Colores de los buses**: azul el de direcciones, verde el de datos y
+  morado el de control.
 - **Bus iluminado en naranja**: por dónde viaja el dato en este instante. El
   rótulo ámbar lleva el valor de un registro a otro.
+- **Selectores Op 1 y Op 2 y chip Operation** (debajo y a la derecha de la
+  ALU): cuando la ALU trabaja, los selectores muestran qué operandos entran
+  (TMP1 o el PC; TMP2 o la constante 1) y Operation, qué operación le pide
+  el Sequencer (`ADD`, `SUB`, `INC`, `DEC`…). Así se ve, por ejemplo, que el
+  PC + 1 lo hace la ALU con `INC`.
 - **Chips azul marino**: el contenido de cada registro. Parpadean en ámbar
   al recibir un valor nuevo.
 - **Flags**: `1` en azul marino cuando están activos.

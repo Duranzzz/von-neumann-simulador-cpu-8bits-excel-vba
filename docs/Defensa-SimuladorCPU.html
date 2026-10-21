@@ -228,6 +228,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
 .pasos-sec { display: flex; gap: 10px; }
 .pasos-sec i { width: 44px; height: 30px; border-radius: 8px; border: 2px solid var(--tinta); font-style: normal; font-family: var(--f-mono); font-size: 13px; font-weight: 600; display: grid; place-items: center; transition: background .3s, color .3s; }
 .pasos-sec i.on { background: var(--tinta); color: var(--papel); }
+.pasos-sec i.ancho { width: 64px; }
 .ram { position: absolute; display: flex; flex-direction: column; border: 2px solid var(--tinta); border-radius: 14px; overflow: hidden; background: #fff; }
 .ram div { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; height: 52px; font-family: var(--f-mono); font-size: 17px; border-top: 1px solid var(--linea); transition: background .3s; }
 .ram div:first-child { border-top: 0; }
@@ -321,10 +322,10 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
 .centro b { font-family: var(--f-titulo); font-size: 150px; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
 .centro b .de { font-size: .38em; color: var(--tinta-3); font-weight: 500; }
 .centro .mop { font-family: var(--f-mono); font-size: 26px; font-weight: 600; min-height: 36px; }
-.micro { position: absolute; left: 1080px; top: 330px; width: 744px; display: flex; flex-direction: column; gap: 8px; }
+.micro { position: absolute; left: 1080px; top: 322px; width: 744px; display: flex; flex-direction: column; gap: 6px; }
 .micro div {
-  display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 20px; border-radius: 14px;
-  font-family: var(--f-mono); font-size: 22px; color: var(--tinta-2); transition: background .35s, color .35s;
+  display: flex; align-items: center; gap: 20px; height: 46px; padding: 0 20px; border-radius: 12px;
+  font-family: var(--f-mono); font-size: 20px; color: var(--tinta-2); transition: background .35s, color .35s;
 }
 .micro div em { font-style: normal; font-weight: 600; width: 40px; }
 .micro div i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
@@ -599,6 +600,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
       <path data-c="sel" d="M1504,505 H1532 V467 H1560"/>
       <path data-c="dato" d="M1600,468 H1532 V815 H1504"/>
       <path data-c="bus" d="M1284,815 H1250 V906 H636 V505 H616"/>
+      <path data-c="inc" d="M290,450 V396 H672 V600 H812"/>
       <text x="962" y="410">address bus</text>
       <text x="820" y="932">internal data bus</text>
     </svg>
@@ -606,8 +608,8 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
     <div class="caja ap" data-r="pc" style="left:136px;top:450px;width:200px;height:110px;--d:.55s"><span class="n">PC</span><span class="v">00h</span></div>
     <div class="caja ap" data-r="ir" style="left:376px;top:450px;width:240px;height:110px;--d:.6s"><span class="n">IR</span><span class="v">–</span></div>
     <div class="caja ap" data-r="dec" style="left:136px;top:600px;width:480px;height:100px;--d:.65s"><span class="n">Decoder</span><span class="v" style="font-size:32px">–</span></div>
-    <div class="caja ap" style="left:136px;top:730px;width:480px;height:120px;--d:.7s"><span class="n">Sequencer</span><span class="pasos-sec" id="pasos-sec"><i>F1</i><i>F2</i><i>F3</i><i>F4</i><i>D1</i></span></div>
-    <span class="mas1" id="mas1" style="left:300px;top:418px">+1</span>
+    <div class="caja ap" style="left:136px;top:730px;width:480px;height:120px;--d:.7s"><span class="n">Sequencer</span><span class="pasos-sec" id="pasos-sec"><i>F1</i><i>F2</i><i>F3</i><i class="ancho">F4–5</i><i>D1</i></span></div>
+    <span class="mas1" id="mas1" style="left:1128px;top:560px">+1</span>
 
     <div class="flag ap" style="left:730px;top:450px;--d:.6s">ZF</div>
     <div class="flag ap" style="left:840px;top:450px;--d:.65s">CF</div>
@@ -675,7 +677,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
       <svg viewBox="0 0 620 620" id="anillo-svg"></svg>
       <div class="manecilla" id="manecilla"><i></i></div>
     </div>
-    <div class="centro ap" style="--d:.5s"><small>ciclo de reloj</small><b><span id="ciclo-n">1</span><span class="de"> / 9</span></b><div class="mop" id="ciclo-mop"></div></div>
+    <div class="centro ap" style="--d:.5s"><small>ciclo de reloj</small><b><span id="ciclo-n">1</span><span class="de"> / 10</span></b><div class="mop" id="ciclo-mop"></div></div>
     <span class="etiqueta-ins ap" style="--d:.55s">ADD AX, BX · 32h</span>
     <div class="micro ap" id="micro" style="--d:.6s"></div>
   </section>
@@ -715,7 +717,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
       <div class="fila-doc"><div class="mini mini-lineas"><i></i><i></i><i></i></div><div><b>Manual de usuario</b><span>paso a paso, con capturas</span></div></div>
       <div class="fila-doc"><svg class="mini mini-grafo" viewBox="0 0 170 96"><rect x="4" y="8" width="50" height="30" rx="7"/><rect x="116" y="8" width="50" height="30" rx="7"/><rect x="60" y="58" width="50" height="30" rx="7"/><path d="M54,23 H116 M29,38 V73 H60 M141,38 V73 H110"/></svg><div><b>Diagrama en Mermaid</b><span>bloques y buses</span></div></div>
       <div class="fila-doc"><div class="mini mini-tabla"><div class="rueda"><i style="top:4px"></i><i style="top:24px"></i><i style="top:44px"></i><i style="top:64px"></i><i style="top:84px"></i><i style="top:104px"></i><i style="top:124px"></i><i style="top:144px"></i><i style="top:164px"></i><i style="top:184px"></i></div></div><div><b>Tabla de la ISA</b><span>generada desde el código</span></div></div>
-      <div class="fila-doc"><svg class="mini mini-traza" viewBox="0 0 170 96"><path d="M6,84 L30,70 L48,74 L70,50 L90,56 L112,30 L134,36 L164,10"/></svg><div><b>Traza del programa</b><span>36 instrucciones · 408 ciclos</span></div></div>
+      <div class="fila-doc"><svg class="mini mini-traza" viewBox="0 0 170 96"><path d="M6,84 L30,70 L48,74 L70,50 L90,56 L112,30 L134,36 L164,10"/></svg><div><b>Traza del programa</b><span>36 instrucciones · 470 ciclos</span></div></div>
     </div>
     <div class="pruebas ap" style="--d:.5s">
       <header><small>PRUEBAS AUTOMÁTICAS</small><b><span id="cuenta">0</span><span> / 42</span></b></header>
@@ -768,7 +770,7 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
     <div class="chips" style="left:760px;top:250px">
       <span class="chipe" id="m-cmp">CMP BX, 0</span><span class="chipe menta" id="m-zf">ZF = 1</span><span class="chipe" id="m-jz">JZ fin</span><span class="chipe coral" id="m-hlt">HLT</span>
     </div>
-    <div class="cifras ap" style="--d:.8s"><span><b>36</b>instrucciones</span><span><b>408</b>ciclos</span></div>
+    <div class="cifras ap" style="--d:.8s"><span><b>36</b>instrucciones</span><span><b>470</b>ciclos</span></div>
   </section>
 
   <!-- ============ 13 · RESPALDO: FIBONACCI ============ -->
@@ -1126,6 +1128,11 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
       var a = T.anim(tok.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], { duration: ms, easing: 'cubic-bezier(.6, 0, .3, 1)', fill: 'forwards' }));
       return a.finished.then(function () { cable(c, false); }, function () {});
     }
+    function vuelve(c, texto, ms) {                 // el mismo camino, al reves
+      tok.textContent = texto; tok.style.offsetPath = "path('" + rutas[c] + "')"; tok.style.opacity = 1; cable(c, true);
+      var a = T.anim(tok.animate([{ offsetDistance: '100%' }, { offsetDistance: '0%' }], { duration: ms, easing: 'cubic-bezier(.6, 0, .3, 1)', fill: 'forwards' }));
+      return a.finished.then(function () { cable(c, false); }, function () {});
+    }
     reinicia();
     if (quieto || !tok.animate) { V('mar', '00h'); V('mdr', '10h'); V('ir', '10h'); V('dec', 'MOV AX, imm'); V('pc', '01h'); pasos.forEach(function (p) { p.classList.add('on'); }); return; }
     (async function bucle() {
@@ -1142,9 +1149,14 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
         pasos[2].classList.add('on');
         await viaja('bus', '10h', 1500); if (!T.vivo()) return;
         tok.style.opacity = 0; V('ir', '10h'); luz('ir'); await T.espera(450);
-        pasos[3].classList.add('on'); V('pc', '01h'); luz('pc');
+        // F4-F5: el PC va a la ALU (INC con el 1) y el resultado vuelve al PC
+        pasos[3].classList.add('on');
+        await viaja('inc', '00h', 1100); if (!T.vivo()) return;
         var m = $('#mas1'); m.classList.remove('salta'); void m.offsetWidth; m.classList.add('salta');
-        await T.espera(700);
+        await T.espera(650); if (!T.vivo()) return;
+        await vuelve('inc', '01h', 1100); if (!T.vivo()) return;
+        tok.style.opacity = 0; V('pc', '01h'); luz('pc');
+        await T.espera(500);
         pasos[4].classList.add('on'); V('dec', 'MOV AX, imm'); luz('dec');
         await T.espera(2400);
       }
@@ -1221,18 +1233,20 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
     T.cada(3600, function () { k = (k + 1) % ej.length; mostrar(ej[k]); });
   };
 
-  // 5 · ciclo: nueve pulsos de reloj para ADD AX, BX
+  // 5 · ciclo: diez pulsos de reloj para ADD AX, BX (el PC + 1 lo hace la ALU)
   var MICRO = [
-    ['F1', 'MAR ' + FL + ' PC', 'azul'], ['F2', 'MDR ' + FL + ' M[MAR]', 'azul'], ['F3', 'IR ' + FL + ' MDR', 'azul'], ['F4', 'PC ' + FL + ' PC + 1', 'azul'],
+    ['F1', 'MAR ' + FL + ' PC', 'azul'], ['F2', 'MDR ' + FL + ' M[MAR]', 'azul'], ['F3', 'IR ' + FL + ' MDR', 'azul'],
+    ['F4', 'ALU INC: PC + 1, sin flags', 'azul'], ['F5', 'PC ' + FL + ' ALU', 'azul'],
     ['D1', 'decodifica 32h', 'orquidea'],
-    ['E1', 'TMP1 ' + FL + ' AX', 'coral'], ['E2', 'TMP2 ' + FL + ' BX', 'coral'], ['E3', 'ALU: TMP1 + TMP2, flags', 'coral'],
+    ['E1', 'TMP1 ' + FL + ' AX', 'coral'], ['E2', 'TMP2 ' + FL + ' BX', 'coral'], ['E3', 'ALU ADD: TMP1 + TMP2, flags', 'coral'],
     ['S1', 'AX ' + FL + ' ALU', 'menta']
   ];
   (function () {
     var svg = $('#anillo-svg'), cx = 310, cy = 310, r = 270;
     function punto(a) { var t = (a - 90) * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; }
     function arco(a0, a1) { var p0 = punto(a0), p1 = punto(a1); return 'M' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) + ' A' + r + ',' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1); }
-    var fases = [['FETCH', 0, 160, 'var(--azul)'], ['DECODE', 160, 200, 'var(--orquidea)'], ['EXECUTE', 200, 320, 'var(--coral)'], ['STORE', 320, 360, 'var(--menta)']];
+    var N = MICRO.length, paso = 360 / N;   // un arco por pulso de reloj
+    var fases = [['FETCH', 0, 5 * paso, 'var(--azul)'], ['DECODE', 5 * paso, 6 * paso, 'var(--orquidea)'], ['EXECUTE', 6 * paso, 9 * paso, 'var(--coral)'], ['STORE', 9 * paso, 360, 'var(--menta)']];
     var h = '<circle cx="310" cy="310" r="270" fill="none" stroke="var(--linea)" stroke-width="2" stroke-dasharray="2 10"/>';
     fases.forEach(function (f) {
       h += '<path class="arco-f" stroke="' + f[3] + '" d="' + arco(f[1] + 1.2, f[2] - 1.2) + '"/>';
@@ -1240,21 +1254,21 @@ body { margin: 0; overflow: hidden; background: var(--papel); color: var(--tinta
       var ancla = co < -.3 ? 'end' : co > .3 ? 'start' : 'middle';
       h += '<text x="' + (cx + rr * co).toFixed(0) + '" y="' + (cy + rr * Math.sin(t) + 6).toFixed(0) + '" text-anchor="' + ancla + '" fill="var(--tinta)">' + f[0] + '</text>';
     });
-    for (var k = 0; k < 9; k++) { var q = punto(k * 40); h += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5" fill="var(--papel)"/>'; }
+    for (var k = 0; k < N; k++) { var q = punto(k * paso); h += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5" fill="var(--papel)"/>'; }
     svg.innerHTML = h;
     $('#micro').innerHTML = MICRO.map(function (m) { return '<div><i style="background:var(--' + m[2] + ')"></i><em>' + m[0] + '</em><span>' + m[1] + '</span></div>'; }).join('');
   })();
   escenas.s5 = function (el, T) {
-    var filas = $$('#micro div'), man = $('#manecilla'), k = 0;
+    var filas = $$('#micro div'), man = $('#manecilla'), k = 0, N = MICRO.length;
     function marcar(i) {
       filas.forEach(function (f, j) { f.classList.toggle('on', j === i); f.classList.toggle('hecho', j < i); });
-      man.style.transform = 'rotate(' + (i * 40 + 20) + 'deg)';
+      man.style.transform = 'rotate(' + (i * 360 / N + 180 / N) + 'deg)';
       $('#ciclo-n').textContent = i + 1;
       $('#ciclo-mop').innerHTML = MICRO[i][1];
     }
     marcar(0);
     if (quieto) return;
-    T.cada(1000, function () { k = (k + 1) % 10; if (k === 9) { filas.forEach(function (f) { f.classList.remove('on'); f.classList.add('hecho'); }); return; } marcar(k); });
+    T.cada(1000, function () { k = (k + 1) % (N + 1); if (k === N) { filas.forEach(function (f) { f.classList.remove('on'); f.classList.add('hecho'); }); return; } marcar(k); });
   };
 
   // 6 · kanban: las tareas avanzan de columna en columna
