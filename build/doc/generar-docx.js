@@ -420,7 +420,7 @@ const cuerpo = [
   SALTO(),
   new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: 'Referencias' })] }),
   REF('Alcalde Lancharro, E., y García López, M. (s.f.). *Informática básica*. McGraw-Hill.'),
-  REF('Durán Cuenca, L. (2026). *Simulador de CPU de 8 bits y memoria principal* [Software]. GitHub. https://github.com/Duranzzz/von-neumann-simulador-cpu-8bits-excel-vba'),
+  REF('Durán Cuenca, L. (2026). *Simulador de CPU de 8 bits y memoria principal* [Software]. GitHub. https://github.com/Duranishhh/von-neumann-simulador-cpu-8bits-excel-vba'),
   REF('Filippi, J. (2020, 15 de junio). *2 Estructura de un computador Ciclo de Instrucción Ej1* [Video]. YouTube. https://www.youtube.com/watch?v=q4MAxVeNny4'),
   REF('Loayza Carrasco, P. C. (2026a). *8085* [Diapositivas de clase]. Universidad Católica Boliviana «San Pablo».'),
   REF('Loayza Carrasco, P. C. (2026b). *Ciclos del CPU* [Diapositivas de clase]. Universidad Católica Boliviana «San Pablo».'),

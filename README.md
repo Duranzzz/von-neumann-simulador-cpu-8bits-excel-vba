@@ -21,7 +21,7 @@ matriz 16 × 16.
 | [Manual de uso](docs/MANUAL.md) | Dónde se escribe el código, botones, colores del editor, errores y recetas rápidas |
 | [Documento del proyecto (PDF)](docs/Documento-Proyecto-SimuladorCPU.pdf) · [Word](docs/Documento-Proyecto-SimuladorCPU.docx) | Arquitectura, ciclo de instrucción, memoria, ISA, verificación y decisiones de diseño |
 | [Diapositivas de la defensa](docs/Defensa-SimuladorCPU.html) | Presentación animada de 10 minutos: se abre en el navegador (F, pantalla completa) |
-| [Tablero Kanban](https://github.com/users/Duranzzz/projects/6) | Las 26 tareas del proyecto con sus criterios de aceptación ([sección 11](#11-gestión-del-proyecto)) |
+| [Tablero Kanban](https://github.com/users/Duranishhh/projects/6) | Las 26 tareas del proyecto con sus criterios de aceptación ([sección 11](#11-gestión-del-proyecto)) |
 | [Video base](video/README.md) | El video sobre el ciclo de instrucción que sirvió de referencia, con sus láminas y la transcripción |
 
 ---
@@ -508,7 +508,7 @@ Notas técnicas para quien toque el código:
 
 ## 11. Gestión del proyecto
 
-El trabajo se organizó en un [tablero Kanban](https://github.com/users/Duranzzz/projects/6)
+El trabajo se organizó en un [tablero Kanban](https://github.com/users/Duranishhh/projects/6)
 de GitHub Projects con cinco columnas: *Backlog*, *To Do*, *In Progress*,
 *In Review / Testing* y *Done*. Cada tarea es un issue del repositorio con descripción,
 objetivo, criterios de aceptación, responsable, fecha y enlace a lo que
